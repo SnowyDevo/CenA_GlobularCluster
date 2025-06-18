@@ -1,0 +1,283 @@
+SIMPLE  =                    T / Standard FITS format                           BITPIX  =                    8 / Character data                                 NAXIS   =                    1 / Text string                                    NAXIS1  =                12264 / Number of characters                           VOTMETA =                    T / Table metadata in VOTable format               EXTEND  =                    T / There are standard extensions                  COMMENT                                                                         COMMENT The data in this primary HDU consists of bytes which                    COMMENT comprise a VOTABLE document.                                            COMMENT The VOTable describes the metadata of the table contained               COMMENT in the following BINTABLE extension.                                    COMMENT Such a BINTABLE extension can be used on its own as a perfectly         COMMENT good table, but the information from this HDU may provide some          COMMENT useful additional metadata.                                             COMMENT There is one following BINTABLE.                                        NTABLE  =                    1 / Number of following BINTABLE HDUs              END                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             <?xml version='1.0'?>
+<VOTABLE version="1.4"
+ xmlns="http://www.ivoa.net/xml/VOTable/v1.3">
+<!--
+ !  VOTable written by STIL version 4.2-debian (uk.ac.starlink.votable.VOTableWriter)
+ !  at 2025-05-28T19:11:08
+ !-->
+<RESOURCE>
+<!-- Describes BINTABLE extensions in the following HDU.-->
+<TABLE name="Joined" nrows="85">
+<PARAM datatype="double" name="CENRA" value="3.51451133709925">
+<DESCRIPTION>Field Centre RA (Radians) (as per tweak)</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="CENDEC" value="-0.750826099797527">
+<DESCRIPTION>Field Centre DEC (Radians) (as per tweak)</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="CENEQNX" value="2000.0">
+<DESCRIPTION>Equinox of the above</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="APPRA" value="3.5194658270665">
+<DESCRIPTION>Apparent RA (Radians) (as per tweak)</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="APPDEC" value="-0.752509548089384">
+<DESCRIPTION>Apparent Dec (Radians) (as per tweak)</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="APPEPOCH" value="58543.4140724158">
+<DESCRIPTION>Epoch of above</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="CONFMJD" value="58543.7038353934">
+<DESCRIPTION>MJD configured for (in configure)</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="ACTMJD" value="58540.5107291667">
+<DESCRIPTION>Actual observation MJD (tweak time)</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="ATMPRES" value="889.299987792969">
+<DESCRIPTION>Atmospheric pressure (millibars) (tweak)</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="ATMRHUM" value="34.0000003576279">
+<DESCRIPTION>Atmospheric relative humidity (percent) (tweak)</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="ATMTEMP" value="20.0500122070313">
+<DESCRIPTION>Atmospheric temperature (celsius) (tweak)</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="MIRRTEMP" value="16.4500061035156">
+<DESCRIPTION>Mirror temperature (celsius) (tweak)</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="DOMETEMP" value="18.7499938964844">
+<DESCRIPTION>Dome temperature (celsius) (tweak)</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="SP1WLEN" value="600.0">
+<DESCRIPTION>Spectrograph 1 (A) wavelength (nm) (tweak)</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="SP2WLEN" value="600.0">
+<DESCRIPTION>Spectrograph 2 (B) wavelength (nm) (tweak)</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="GUIWLEN" value="500.0">
+<DESCRIPTION>Guider wavelength (nm) (tweak)</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="TELMA" value="28.3">
+<DESCRIPTION>AAT CCS MA value (tweak)</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="TELME" value="81.94">
+<DESCRIPTION>AAT CCS ME value (tweak)</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="TELNP" value="1.73">
+<DESCRIPTION>AAT CCS NP value (tweak)</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="TELCH" value="-30.2">
+<DESCRIPTION>AAT CCS CH value (tweak)</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="ADC_A" value="-0.773265543744729">
+<DESCRIPTION>Presumed ADC position - ADC plate A</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="ADC_B" value="-3.91485819774473">
+<DESCRIPTION>Presumed ADC position - ADC plate B</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="TELPAR01" value="0.0">
+<DESCRIPTION>2dF Telescope model parameter 1</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="TELPAR02" value="0.999764173120551">
+<DESCRIPTION>2dF Telescope model parameter 2</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="TELPAR03" value="-0.0226679277102237">
+<DESCRIPTION>2dF Telescope model parameter 3</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="TELPAR04" value="0.0">
+<DESCRIPTION>2dF Telescope model parameter 4</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="TELPAR05" value="0.02257060859813">
+<DESCRIPTION>2dF Telescope model parameter 5</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="TELPAR06" value="0.999638911008868">
+<DESCRIPTION>2dF Telescope model parameter 6</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="TELPAR07" value="0.0">
+<DESCRIPTION>2dF Telescope model parameter 7</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="TELPAR08" value="1.0">
+<DESCRIPTION>2dF Telescope model parameter 8</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="TELPAR09" value="0.0">
+<DESCRIPTION>2dF Telescope model parameter 9</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="TELPAR10" value="0.0">
+<DESCRIPTION>2dF Telescope model parameter 10</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="TELPAR11" value="0.0">
+<DESCRIPTION>2dF Telescope model parameter 11</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="TELPAR12" value="1.33667137E7">
+<DESCRIPTION>2dF Telescope model parameter 12</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="TELPAR13" value="1.08945E9">
+<DESCRIPTION>2dF Telescope model parameter 13</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="TELPAR14" value="6.21E11">
+<DESCRIPTION>2dF Telescope model parameter 14</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="TELPAR15" value="3.312E14">
+<DESCRIPTION>2dF Telescope model parameter 15</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="TELPAR16" value="344.950887333795">
+<DESCRIPTION>2dF Telescope model parameter 16</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="TELPAR17" value="1936.69553233691">
+<DESCRIPTION>2dF Telescope model parameter 17</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="TELPAR18" value="0.0">
+<DESCRIPTION>2dF Telescope model parameter 18</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="TELPAR19" value="0.0">
+<DESCRIPTION>2dF Telescope model parameter 19</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="TELPAR20" value="0.0">
+<DESCRIPTION>2dF Telescope model parameter 20</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="TWKOBMAX" value="47.0249349651962">
+<DESCRIPTION>Optimize mode max err obj fibres (microns)</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="TWKOBAVE" value="6.74161292258461">
+<DESCRIPTION>Optimize mode ave err obj fibres (microns)</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="TWKGUMAX" value="44.5601371389722">
+<DESCRIPTION>Optimize mode max err gui fibres (microns)</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="TWKGUAVE" value="13.2551930767226">
+<DESCRIPTION>Optimize mode ave err gui fibres (microns)</DESCRIPTION>
+</PARAM>
+<PARAM datatype="double" name="TWKINTER" value="600.0">
+<DESCRIPTION>Tweak Optimize mode interval (seconds)</DESCRIPTION>
+</PARAM>
+<PARAM datatype="int" name="WLNSUSD" value="0">
+<DESCRIPTION>Number of objects using specific wavelengths</DESCRIPTION>
+</PARAM>
+<PARAM datatype="int" name="UNAL-OBJ" value="678">
+<DESCRIPTION>Number of unallocated objects</DESCRIPTION>
+</PARAM>
+<PARAM datatype="int" name="UNAL-GUI" value="56">
+<DESCRIPTION>Number of unallocated guide stars</DESCRIPTION>
+</PARAM>
+<PARAM datatype="int" name="UNAL-SKY" value="71">
+<DESCRIPTION>Number of unallocated skys</DESCRIPTION>
+</PARAM>
+<PARAM datatype="int" name="ALLOCOBJ" value="350">
+<DESCRIPTION>Number of allocated objects</DESCRIPTION>
+</PARAM>
+<PARAM datatype="int" name="ALLOCGUI" value="7">
+<DESCRIPTION>Number of allocated guide stars</DESCRIPTION>
+</PARAM>
+<PARAM datatype="int" name="ALLOCSKY" value="25">
+<DESCRIPTION>Number of allocated skys</DESCRIPTION>
+</PARAM>
+<PARAM datatype="int" name="TWKODUR" value="3600">
+<DESCRIPTION>Observation duration (seconds)</DESCRIPTION>
+</PARAM>
+<PARAM arraysize="19" datatype="char" name="ACTUTC" value="2019-02-26T12:15:27">
+<DESCRIPTION>UT of tweak (ACTMJD as a string)</DESCRIPTION>
+</PARAM>
+<PARAM arraysize="6" datatype="char" name="LABEL" value="Field1">
+<DESCRIPTION>Field name</DESCRIPTION>
+</PARAM>
+<PARAM arraysize="*" datatype="char" name="PROGID" value="">
+<DESCRIPTION>Program id</DESCRIPTION>
+</PARAM>
+<PARAM arraysize="6" datatype="char" name="MODE" value="NORMAL">
+<DESCRIPTION>Mode (SWITCH or NORMAL)</DESCRIPTION>
+</PARAM>
+<PARAM arraysize="40" datatype="char" name="FILENAME" value="/instsoft/2dF/temp/field1_beasley_p0.sds">
+<DESCRIPTION>Configuration File name</DESCRIPTION>
+</PARAM>
+<PARAM arraysize="26" datatype="char" name="TWKMODE" value="Optimization over Duration">
+<DESCRIPTION>Tweak mode - traditional or optimize</DESCRIPTION>
+</PARAM>
+<PARAM datatype="int" name="EXTLEVEL" value="1">
+<DESCRIPTION>Level in hierarchical structure</DESCRIPTION>
+</PARAM>
+<PARAM datatype="int" name="PAD1" value="0">
+<DESCRIPTION>Padding required by FTF task usage of SDS</DESCRIPTION>
+</PARAM>
+<PARAM arraysize="16" datatype="char" name="CDS-CAT" value="J/MNRAS/386/1443">
+<DESCRIPTION>Catalogue designation in CDS nomenclature</DESCRIPTION>
+</PARAM>
+<PARAM arraysize="24" datatype="char" name="CDS-NAME" value="J/MNRAS/386/1443/spectro">
+<DESCRIPTION>Table name in METAtab</DESCRIPTION>
+</PARAM>
+<PARAM arraysize="9" datatype="char" name="UCD__1" value="src.class">
+<DESCRIPTION>................................byte#0</DESCRIPTION>
+</PARAM>
+<PARAM arraysize="17" datatype="char" name="UCD__2" value="meta.id;meta.main">
+<DESCRIPTION>................................byte#1</DESCRIPTION>
+</PARAM>
+<PARAM arraysize="19" datatype="char" name="UCD__3" value="pos.eq.ra;meta.main">
+<DESCRIPTION>...............................byte#10</DESCRIPTION>
+</PARAM>
+<PARAM arraysize="20" datatype="char" name="UCD__4" value="pos.eq.dec;meta.main">
+<DESCRIPTION>..............................byte#18</DESCRIPTION>
+</PARAM>
+<PARAM arraysize="17" datatype="char" name="UCD__5" value="phot.mag;em.opt.V">
+<DESCRIPTION>................................byte#26</DESCRIPTION>
+</PARAM>
+<PARAM arraysize="35" datatype="char" name="UCD__6" value="spect.dopplerVeloc;pos.heliocentric">
+<DESCRIPTION>...............byte#30</DESCRIPTION>
+</PARAM>
+<PARAM arraysize="10" datatype="char" name="UCD__7" value="stat.error">
+<DESCRIPTION>................................byte#34</DESCRIPTION>
+</PARAM>
+<PARAM arraysize="8" datatype="char" name="UCD__8" value="stat.snr">
+<DESCRIPTION>................................byte#36</DESCRIPTION>
+</PARAM>
+<PARAM arraysize="10" datatype="char" name="UCD__9" value="src.spType">
+<DESCRIPTION>................................byte#38</DESCRIPTION>
+</PARAM>
+<PARAM arraysize="10" datatype="char" name="UCD__10" value="phys.abund">
+<DESCRIPTION>................................byte#39</DESCRIPTION>
+</PARAM>
+<PARAM arraysize="21" datatype="char" name="UCD__11" value="stat.error;phys.abund">
+<DESCRIPTION>.............................byte#43</DESCRIPTION>
+</PARAM>
+<PARAM arraysize="*" datatype="char" name="UCD__12" value="">
+<DESCRIPTION>................................byte#47</DESCRIPTION>
+</PARAM>
+<PARAM arraysize="11" datatype="char" name="UCD__13" value="meta.record">
+<DESCRIPTION>................................byte#53</DESCRIPTION>
+</PARAM>
+<PARAM arraysize="7" datatype="char" name="UCD__14" value="meta.id">
+<DESCRIPTION>................................byte#57</DESCRIPTION>
+</PARAM>
+<PARAM arraysize="33" datatype="char" name="Match type" value="Pair match; Best match, symmetric">
+<DESCRIPTION>Type of match which created this table</DESCRIPTION>
+</PARAM>
+<PARAM arraysize="3" datatype="char" name="Match algorithm" value="Sky">
+<DESCRIPTION>Matching algorithm which created this table</DESCRIPTION>
+</PARAM>
+<PARAM arraysize="82" datatype="char" name="Join Type" value="1 and 2 (An output row for each row represented in both input tables (INNER JOIN))">
+<DESCRIPTION>Determines which rows appear in output table</DESCRIPTION>
+</PARAM>
+<PARAM arraysize="30" datatype="char" name="First input table" value="1: field1_combined_latest.fits"/>
+<PARAM arraysize="18" datatype="char" name="Second input table" value="6: beasely2008.fit"/>
+<FIELD arraysize="80" datatype="char" name="NAME_1"/>
+<FIELD datatype="int" name="RV" unit="km/s">
+<VALUES null='-2147483648'/>
+</FIELD>
+<FIELD arraysize="9" datatype="char" name="Name_2"/>
+<FIELD datatype="double" name="RAJ2000"/>
+<FIELD datatype="double" name="DEJ2000"/>
+<FIELD datatype="float" name="Vmag" unit="mag"/>
+<FIELD datatype="short" name="e_RV" unit="km/s">
+<VALUES null='-32768'/>
+</FIELD>
+<FIELD datatype="short" name="S_N" unit="10nm**-1">
+<VALUES null='-32768'/>
+</FIELD>
+<FIELD arraysize="1" datatype="char" name="T"/>
+<!-- Dummy VOTable - no DATA element -->
+</TABLE>
+</RESOURCE>
+</VOTABLE>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        XTENSION= 'BINTABLE'           / binary table extension                         BITPIX  =                    8 / 8-bit bytes                                    NAXIS   =                    2 / 2-dimensional table                            NAXIS1  =                  118 / width of table in bytes                        NAXIS2  =                   85 / number of rows in table                        PCOUNT  =                    0 / size of special data area                      GCOUNT  =                    1 / one data group                                 TFIELDS =                    9 / number of columns                              EXTNAME = 'Joined  '           / table name                                     TTYPE1  = 'NAME_1  '           / label for column 1                             TFORM1  = '80A     '           / format for column 1                            TTYPE2  = 'RV      '           / label for column 2                             TFORM2  = 'J       '           / format for column 2                            TUNIT2  = 'km/s    '           / units for column 2                             TTYPE3  = 'Name_2  '           / label for column 3                             TFORM3  = '9A      '           / format for column 3                            TTYPE4  = 'RAJ2000 '           / label for column 4                             TFORM4  = 'D       '           / format for column 4                            TTYPE5  = 'DEJ2000 '           / label for column 5                             TFORM5  = 'D       '           / format for column 5                            TTYPE6  = 'Vmag    '           / label for column 6                             TFORM6  = 'E       '           / format for column 6                            TUNIT6  = 'mag     '           / units for column 6                             TTYPE7  = 'e_RV    '           / label for column 7                             TFORM7  = 'I       '           / format for column 7                            TUNIT7  = 'km/s    '           / units for column 7                             TNULL7  =               -32768 / blank value for column 7                       TTYPE8  = 'S_N     '           / label for column 8                             TFORM8  = 'I       '           / format for column 8                            TUNIT8  = '10nm**-1'           / units for column 8                             TNULL8  =               -32768 / blank value for column 8                       TTYPE9  = 'T       '           / label for column 9                             TFORM9  = 'A       '           / format for column 9                            DATE-HDU= '2025-05-28T19:11:08' / Date of HDU creation (UTC)                    STILVERS= '4.2-debian'         / Version of STIL software                       STILCLAS= 'uk.ac.starlink.votable.FitsPlusTableWriter' / STIL Author class      END                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             T17-1752                                                                          ¡HGHH-G204@i.CÏ‚•4¿EÑuk-ΩAíff $ #GT17-2078                                                                           ˘HHH86-39 @i5öüæv»¿EêÜ∂‚ﬂAã33 ; OGT17-1899                                                                          ≠HGHH-25  @i0aGÆz¿Ey~K‰±Aî   & 5KT17-1813                                                                          ∆PFF-gc075@i/""""!¿EàiïıàMAú   1 )GT17-1900                                                                          ˙AAT122526@i0b¸ñ/»¿Eå2ÌÀ©A£33 2  KT17-1934                                                                          lAAT123188@i0Ï‚•4ê¿EêÕµ—°A£33 8 KT17-1913                                                                          AAT122808@i0ùZÀoE¿Eìê
+Ï3·A†ÃÕ É FT17-1805                                                                          ÔHGHH-21  @i/1&Èx¿EåQÄÀ„Aè33 & 2GT17-1683                                                                          ˝HHH86-18 @i-Q<¡‡ò¿Eäªı¸–pAå   1 LGT17-1754                                                                          YPFF-gc066@i.Iö˜¿EçÊIE€Aü33 R (KT17-1719                                                                          ™HGHH-19  @i-…b¸ñ/¿Eèæv»¥9AêÃÕ , )GT17-1693                                                                          /R203     @i-tß@⁄¿Eë¢≥ƒ’ÊAûff > +GT17-1815                                                                          wPFF-gc076@i/*™™™™¿E™BÊΩ»AòÃÕ  KT17-1998                                                                          ùPFF-gc091@i2—î#®¿E⁄yÉ¡1’Aöff 9 FT17-1666                                                                          .R209     @i-Å$‹¿Eõœ¬ŸˇA§ÃÕ d FT17-1688                                                                          §HGHH-34  @i-j'ò<¿E≠HóÕµAêÃÕ  9KT17-1596                                                                          êHHH86-15 @i,˛¢yÉ¿Eô:Ô◊ÛAAîÃÕ  #KT17-1618                                                                          K-131    @i,bM“Ò©¿EâíQwıAõ33 , KT17-1529                                                                          ˇAAT115679@i*√>g¿Eéë‹ÙŸA£33 § 	GT17-1611                                                                          6HGHH-44  @i,;¯}õ¿E©V>Y®)Aïôö ( 3GT17-1531                                                                           ˛AAT321194@i*◊π Æ¬¿E≥,‘ÔcA†ÃÕ © GT17-1449                                                                          4PFF-gc043@i)®ı¬è[¿Eû!9œMAõ33 7 FT17-1515                                                                          ≈AAT320656@i*å¯}úT¿Eôº0=Â%Aûff Ë GT17-1203                                                                          GPFF-gc013@i%c´YmË¿E ◊D~ÖXAò   ? 1FT17-1297                                                                          PFF-gc024@i'mëhrØ¿E¨êE-HAûff – FT17-1393                                                                          ôPFF-gc036@i(∫^5?|¿EùıàNGsAò   * 8GT17-1061                                                                          zPFF-gc004@i ®û`Ô¿EÃêπØrA†   G "FT17-1197                                                                          äHGHH-41  @i%2Ñoı¿E™‰Îø_ÃAîÃÕ  ;KT17-1202                                                                          ÁHGHH-29  @i%b•4êπ¿E¶ñ§KåfAêÃÕ " AKT17-1386                                                                          0HGHH-43  @i(§.k‹¿Eîî]¿ΩSAîÃÕ . 7GT17-1264                                                                          ÜVHH81-02 @i&›Ü|>Õ¿Eô˛¢yÉ¿Aî   % 7GT17-1171                                                                          ‰PFF-gc009@i$.z·G¿Eòj~˘€"Aûff D FT17-1385                                                                          »AAT112964@i(ùZÀoE¿Eè¥sô%AúÃÕ v $KT17-1301                                                                          âAAT111563@i'z2ÑoÙ¿EïÍúe}A§   f FT17-1035                                                                          AAT301956@iDÛÇc¿E™¥≠⁄9ÃA£33 ¢ FT17-1053                                                                          ≠PFF-gc002@iÔFPç˛¿E•M$.k‹Aú   6 ,FT17-1216                                                                          —AAT109380@i%œáŸ≈I¿EíöH\◊∏Añff & FGT17-1091                                                                          ∏AAT305341@i!vqRöG¿Eõz2ÑoÙA§   v GT17-1020                                                                          æPFF-gc001@iù≤-U¿Eü#EgâAó33 / <GT17-1285                                                                          ∑AAT111296@i'CÏ‚•4¿EãÊÉÜ¿A†   - +KT17-1304                                                                          RHGHH-G279@i'ÄÆ√>¿Eá;dZ´Aú   6 "FT17-1165                                                                          SAAT107145@i#ˆ»¥9W¿EÑn]L:A†ÃÕ   GT17-1227                                                                          AAT109711@i&ÚXø%¿E ÜA˝Aöff ; 8FT17-1050                                                                          ˇAAT101906@i’¨∂Ùd¿EÉbà^Aó33  7KT17-1314                                                                          .HGHH-G369@i'´YmË…¿E~±ÚÕANAïôö ) ;GT17-1160                                                                          .AAT106880@i# ¿Én¿E{{à¬…A†ÃÕ b FT17-1397                                                                          6HGHH-G342@i(∆ˇQ<¡¿E}„S˜ŒÿAëôö  )KT17-1139                                                                          }PFF-gc007@i#8QÎÖ¿EsÓ¥≠⁄9A†ÃÕ : GT17-1002                                                                          ÒHH-080   @iT¶í¿EbÒ©˚ÁlAéff ! GFT17-1322                                                                          OVHH81-03 @i'¬ÊΩ»¿Ew“}'“|Açôö % 0KT17-1284                                                                          +HHH86-30 @i'?%ãÚX¿EqÚÕANıAäff   EKT17-1485                                                                          uHCH01    @i*)§ÖÕ{¿EhÁ2J.Aå   N KT17-1430                                                                          –K-034    @i)^å°¸¿Er>Y®)ﬁAéff * lKT17-1423                                                                          •K-029    @i)9Ør]¿E}÷ïªG9Açôö , [GT17-1486                                                                          
+HHH86-33 @i*+Iπ¿Elè–´,Aî   ' EGT17-1556                                                                          éWHH-14   @i+ffffe¿Exî]¿ΩSA†ÃÕ ﬂ 
+GT17-1557                                                                          îAAT204119@i+m:”†¿EPc6◊D~Aûff J !GT17-1588                                                                          —WHH-18   @i,ª¯}¿Ey#Egâ´Aì33 ( BKT17-1745                                                                          %AAT208206@i.2€—î#¿EJtˆ´ìÆAú   s 3FT17-1809                                                                          ÊAAT209412@i/NÅ¥Á¿EAﬂØÊÉÜA°ôö ˙ 
+GT17-1713                                                                          ¸PFF-gc061@i-Æ√>f¿E`c6◊D~A°ôö G KT17-1868                                                                          hPFF-gc080@i/£◊
+=¿EE™‰Îø_A†   { GT17-1697                                                                          :AAT118874@i-É¡1’¨¿E|æ<áüA†   R GT17-1932                                                                          XPFF-gc087@i0Í~˘€"¿EGﬁR`AòÃÕ 2 ,GT17-1874                                                                          4PFF-gc081@i0∏QÎ¿EhéÁ¶ÃXAöff = %GT17-1652                                                                          aAAT117899@i,ŒÅ¥Ë¿Er‚ﬂu•A°ôö t GT17-1722                                                                          <PFF-gc064@i-⁄tß@¿El/T‡”+Aùôö 2 GT17-1682                                                                          HGHH-17  @i-L	é¨¿Ewp/T‡“AåÃÕ . lGT17-2038                                                                          „PFF-gc096@i4	Ê∆¿EJìtºAùôö z KT17-1914                                                                          PAAT122794@i0†ÿg√¿EeÉ¡1’¨A†   † GT17-2133                                                                          PFF-gc100@i8teﬂÈ¿E:6(Å@eAì33  @KT17-2121                                                                          PFF-gc099@i7˘€"–‰¿EE¥ËNÅAü33 P FT17-1773                                                                          HGHH-20  @i.†ÿg√¿EtÛÜ∂Aê   1 2GT17-1973                                                                          ïHHH86-26 @i2	7K∆ß¿Egr]Ü{AêÃÕ  )KT17-1940                                                                          ¿HGHH-36  @i1Ÿ≈Jh¿EnÒ©˚ÁlAì33 2 8GT17-2180                                                                           ¸PFF-gc101@i:ﬂÍ'ò;¿ERâÊ«Aïôö G CGT17-2317                                                                          @PFF-gc102@iBu¬è\(¿EFÿ-Çÿ-Aöff w GT17-1708                                                                          -HGHH-G370@i-¢"""!¿E~xöºﬂ Aì33 9 8GT17-1816                                                                          SAAT120976@i/<¡‡òÍ¿Ex2¯Ú}A£33 E GT17-1920                                                                          QHGHH-07  @i0∏©M$.¿Exû`LuAâôö 3 \GT17-2002                                                                          )R117     @i2ÓóçOﬁ¿ErØ7¿H—Aùôö ( +GT17-1999                                                                          ÿPFF-gc092@i2◊aü≥¿EzGs”f+Aü33  GT17-1814                                                                          ]HGHH-22  @i/$ÖÕ{è¿E~#&tˆAëôö % BGT17-1956                                                                           ÁAAT123875@i1hNÅ¥¿EÇW÷!9A°ôö è   T17-2004                                                                          RAAT125921@i2ÛÇc™¿EìïÅ$‹¿                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         
