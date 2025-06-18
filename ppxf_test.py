@@ -1,4 +1,5 @@
 import os
+from multiprocessing import Pool
 from pathlib import Path
 from time import perf_counter as clock
 from urllib import request
@@ -12,6 +13,7 @@ import ppxf.sps_util as lib
 from astropy.io import fits
 from natsort import natsorted
 from ppxf.ppxf import ppxf
+from tqdm import tqdm
 
 matplotlib.use("QtAgg")
 
@@ -159,6 +161,45 @@ def compared_data(field, field_number, matched_data):
     return data
 
 
+def _velcompare_multi(args):
+    (
+        fieldnum,
+        fibrenum,
+        window,
+        df,
+        sps_name,
+        fwhm,
+        redshift,
+        start,
+        fixed,
+        data_rv,
+    ) = args
+    spectra = (
+        f"{save_directory}/rows_fits_output/field_{fieldnum}/fibre_{fibrenum}.fits"
+    )
+    f, w = opendata(spectra)
+    f, w = trim(f, w, extrusion=25, window=window)
+    magnitude = df.loc[df["Index"] == fibrenum, "Mag"].values[0]
+    if np.all(f == 0.0) == False and magnitude < 20:
+        noise, gc, ln_lam1, velscale = rebin_wavelengths(f, w)
+        pp = ppxf_plot(
+            sps_name,
+            velscale,
+            fwhm,
+            gc,
+            ln_lam1,
+            redshift,
+            noise,
+            start,
+            fixed=fixed,
+        )
+        ppxf_rv = pp.sol[0]
+        results = ppxf_rv, data_rv, magnitude
+        return results
+    else:
+        return None
+
+
 def velcompare(fielddir, data, sps_name, fwhm, window, redshift, start, fixed=[0, 1]):
     df = pd.read_csv(
         str(fielddir),
@@ -170,33 +211,61 @@ def velcompare(fielddir, data, sps_name, fwhm, window, redshift, start, fixed=[0
     y = []
     x = []
     mag = []
-    for fieldnum, fibrenum, data_rv in data:
-        spectra = (
-            f"{save_directory}/rows_fits_output/field_{fieldnum}/fibre_{fibrenum}.fits"
+    tasks = [
+        (
+            fieldnum,
+            fibrenum,
+            window,
+            df,
+            sps_name,
+            fwhm,
+            redshift,
+            start,
+            fixed,
+            data_rv,
         )
-        f, w = opendata(spectra)
-        f, w = trim(f, w, extrusion=25, window=window)
-        magnitude = df.loc[df["Index"] == fibrenum, "Mag"].values[0]
-        if np.all(f == 0.0) == False and magnitude < 20:
-            noise, gc, ln_lam1, velscale = rebin_wavelengths(f, w)
-            pp = ppxf_plot(
-                sps_name,
-                velscale,
-                fwhm,
-                gc,
-                ln_lam1,
-                redshift,
-                noise,
-                start,
-                fixed=fixed,
-            )
-            ppxf_rv = pp.sol[0]
-            print(fibrenum, data_rv, ppxf_rv, magnitude)
-            # pp.plot()
-            # plt.show()
-            y.append(ppxf_rv - data_rv)
-            x.append(data_rv)
-            mag.append(magnitude)
+        for fieldnum, fibrenum, data_rv in data
+    ]
+    # for fieldnum, fibrenum, data_rv in data:
+    #
+    #     spectra = (
+    #         f"{save_directory}/rows_fits_output/field_{fieldnum}/fibre_{fibrenum}.fits"
+    #     )
+    #     f, w = opendata(spectra)
+    #     f, w = trim(f, w, extrusion=25, window=window)
+    #     magnitude = df.loc[df["Index"] == fibrenum, "Mag"].values[0]
+    #     if np.all(f == 0.0) == False and magnitude < 20:
+    #         noise, gc, ln_lam1, velscale = rebin_wavelengths(f, w)
+    #         pp = ppxf_plot(
+    #             sps_name,
+    #             velscale,
+    #             fwhm,
+    #             gc,
+    #             ln_lam1,
+    #             redshift,
+    #             noise,
+    #             start,
+    #             fixed=fixed,
+    #         )
+    #         ppxf_rv = pp.sol[0]
+    #         print(fibrenum, data_rv, ppxf_rv, magnitude)
+    #         # pp.plot()
+    #         # plt.show()
+    #         y.append(ppxf_rv - data_rv)
+    #         x.append(data_rv)
+    #         mag.append(magnitude)
+    with Pool(processes=num_cores) as pool:
+        results = tqdm(
+            pool.imap(_velcompare_multi, tasks),
+            total=len(tasks),
+            desc="Finding Velocities",
+        )
+        for xymag in results:
+            if xymag != None:
+                ppxf_rv, data_rv, magnitude = xymag
+                y.append(ppxf_rv - data_rv)
+                x.append(data_rv)
+                mag.append(magnitude)
     scatter = plt.scatter(x, y, c=mag, cmap="viridis")
     cb = plt.colorbar(scatter)
     cb.set_label("Magnitude")  # label for colorbar
