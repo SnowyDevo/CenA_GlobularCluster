@@ -63,15 +63,18 @@ def opendata(file):
 
 # add some range filtering here btw
 def trim(f, w, extrusion, window):
-    nans = np.isnan(f)
-    x = np.arange(len(f))
-    f[nans] = np.interp(x[nans], x[~nans], f[~nans])
-    minimum, maximum = window
-    min = np.abs(w - (minimum - extrusion)).argmin()
-    max = np.abs(w - (maximum + extrusion)).argmin()
-    f_trim = f[min:max]
-    w_trim = w[min:max]
-    return f_trim, w_trim
+    if window == None:
+        return f, w
+    else:
+        nans = np.isnan(f)
+        x = np.arange(len(f))
+        f[nans] = np.interp(x[nans], x[~nans], f[~nans])
+        minimum, maximum = window
+        min = np.abs(w - (minimum - extrusion)).argmin()
+        max = np.abs(w - (maximum + extrusion)).argmin()
+        f_trim = f[min:max]
+        w_trim = w[min:max]
+        return f_trim, w_trim
 
 
 # just copying in some code cause i have no idea what any of this means right now
@@ -93,7 +96,7 @@ def ppxf_plot(
     noise,
     start,
     debug=False,
-    fixed=[0, 0],
+    fixed=[0, 1],
     bounds=[[0, 1000], [1, 70]],
 ):
     basename = f"spectra_{sps_name}_9.0.npz"
@@ -171,7 +174,9 @@ def _velcompare_multi(args):
         redshift,
         start,
         fixed,
+        bounds,
         data_rv,
+        mag,
     ) = args
     spectra = (
         f"{save_directory}/rows_fits_output/field_{fieldnum}/fibre_{fibrenum}.fits"
@@ -179,7 +184,7 @@ def _velcompare_multi(args):
     f, w = opendata(spectra)
     f, w = trim(f, w, extrusion=25, window=window)
     magnitude = df.loc[df["Index"] == fibrenum, "Mag"].values[0]
-    if np.all(f == 0.0) == False and magnitude < 20:
+    if np.all(f == 0.0) == False and magnitude < mag:
         noise, gc, ln_lam1, velscale = rebin_wavelengths(f, w)
         pp = ppxf_plot(
             sps_name,
@@ -191,15 +196,30 @@ def _velcompare_multi(args):
             noise,
             start,
             fixed=fixed,
+            bounds=bounds,
         )
         ppxf_rv = pp.sol[0]
-        results = ppxf_rv, data_rv, magnitude
+        results = ppxf_rv, data_rv, magnitude, pp.lam, pp.galaxy, pp.bestfit
+        print(
+            f"> Values: {ppxf_rv} {data_rv} {magnitude}\n> Fibre: {fibrenum, fieldnum}"
+        )
         return results
     else:
         return None
 
 
-def velcompare(fielddir, data, sps_name, fwhm, window, redshift, start, fixed=[0, 1]):
+def velcompare(
+    fielddir,
+    data,
+    sps_name,
+    fwhm,
+    window,
+    redshift,
+    start,
+    fixed=[0, 1],
+    bounds=None,
+    mag=20,
+):
     df = pd.read_csv(
         str(fielddir),
         sep=r"\s+",
@@ -209,7 +229,8 @@ def velcompare(fielddir, data, sps_name, fwhm, window, redshift, start, fixed=[0
     )
     y = []
     x = []
-    mag = []
+    mags = []
+    fits = []
     tasks = [
         (
             fieldnum,
@@ -221,38 +242,12 @@ def velcompare(fielddir, data, sps_name, fwhm, window, redshift, start, fixed=[0
             redshift,
             start,
             fixed,
+            bounds,
             data_rv,
+            mag,
         )
         for fieldnum, fibrenum, data_rv in data
     ]
-    # for fieldnum, fibrenum, data_rv in data:
-    #
-    #     spectra = (
-    #         f"{save_directory}/rows_fits_output/field_{fieldnum}/fibre_{fibrenum}.fits"
-    #     )
-    #     f, w = opendata(spectra)
-    #     f, w = trim(f, w, extrusion=25, window=window)
-    #     magnitude = df.loc[df["Index"] == fibrenum, "Mag"].values[0]
-    #     if np.all(f == 0.0) == False and magnitude < 20:
-    #         noise, gc, ln_lam1, velscale = rebin_wavelengths(f, w)
-    #         pp = ppxf_plot(
-    #             sps_name,
-    #             velscale,
-    #             fwhm,
-    #             gc,
-    #             ln_lam1,
-    #             redshift,
-    #             noise,
-    #             start,
-    #             fixed=fixed,
-    #         )
-    #         ppxf_rv = pp.sol[0]
-    #         print(fibrenum, data_rv, ppxf_rv, magnitude)
-    #         # pp.plot()
-    #         # plt.show()
-    #         y.append(ppxf_rv - data_rv)
-    #         x.append(data_rv)
-    #         mag.append(magnitude)
     with Pool(processes=num_cores) as pool:
         results = tqdm(
             pool.imap(_velcompare_multi, tasks),
@@ -261,11 +256,24 @@ def velcompare(fielddir, data, sps_name, fwhm, window, redshift, start, fixed=[0
         )
         for xymag in results:
             if xymag != None:
-                ppxf_rv, data_rv, magnitude = xymag
+                ppxf_rv, data_rv, magnitude, lam, gal, fit = xymag
                 y.append(ppxf_rv - data_rv)
                 x.append(data_rv)
-                mag.append(magnitude)
-    scatter = plt.scatter(x, y, c=mag, cmap="viridis")
+                mags.append(magnitude)
+                fits.append((lam, gal, fit))
+
+    _, ax = plt.subplots(ncols=2, nrows=5)
+    ax = ax.ravel()
+    for i, p in enumerate(fits):
+        lam, gal, fit = p
+        ax[i].plot(lam, gal, "k", label=f"B08: {x[i]}")
+        ax[i].plot(lam, fit, "r", label=f"OURDATA: {(y[i]+x[i]):.0f}")
+        ax[i].legend()
+        ax[i].set_ylabel(f"MAG: {mags[i]}")
+    plt.show()
+
+    plt.figure()
+    scatter = plt.scatter(x, y, c=mags, cmap="viridis")
     cb = plt.colorbar(scatter)
     cb.set_label("Magnitude")  # label for colorbar
     plt.ylabel(rf"$v_r-$Beasely")
@@ -275,7 +283,7 @@ def velcompare(fielddir, data, sps_name, fwhm, window, redshift, start, fixed=[0
     plt.show()
 
 
-def plot_single(field, fibre, redshift, fwhm, window, sps_name, start):
+def plot_single(field, fibre, redshift, fwhm, window, sps_name, start, bounds=None):
     file = (
         save_directory / "rows_fits_output" / f"field_{field}" / f"fibre_{fibre}.fits"
     )
@@ -284,7 +292,9 @@ def plot_single(field, fibre, redshift, fwhm, window, sps_name, start):
     f, w = trim(f, w, extrusion=25, window=window)
     noise, gc, ln_lam1, velscale = rebin_wavelengths(f, w)
 
-    pp = ppxf_plot(sps_name, velscale, fwhm, gc, ln_lam1, redshift, noise, start)
+    pp = ppxf_plot(
+        sps_name, velscale, fwhm, gc, ln_lam1, redshift, noise, start, bounds=bounds
+    )
 
     pp.plot()
     plt.title(f"pPXF Fit With {sps_name} SPS Templates")
@@ -297,12 +307,14 @@ def main():
     fwhm = 0.5
     redshift = 0.0015
     window = [4750, 5300]
+    bounds = None
+    max_magnitude = 19
     c = 299792.458
     vel = c * np.log(1 + redshift)  # eq.(8) of Cappellari (2017)
     start = [vel, 15]  # (km/s), starting guess for [V, sigma]
     sps_name = "emiles"
 
-    plot_single(field, fibre, redshift, fwhm, window, sps_name, start)
+    plot_single(field, fibre, redshift, fwhm, window, sps_name, start, bounds=bounds)
 
     matchdata = "Literature_Data/beasely2008_matches.fits"
     fieldnum = 1
@@ -310,7 +322,17 @@ def main():
     field_file = field_listtxt[fieldnum - 1]
     data = compared_data(field_fits, fieldnum, matchdata)
 
-    velcompare(field_file, data, sps_name, fwhm, window, redshift, start)
+    velcompare(
+        field_file,
+        data,
+        sps_name,
+        fwhm,
+        window,
+        redshift,
+        start,
+        bounds=bounds,
+        mag=max_magnitude,
+    )
 
 
 if __name__ == "__main__":
