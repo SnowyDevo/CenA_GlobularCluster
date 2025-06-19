@@ -93,16 +93,15 @@ def ppxf_plot(
     noise,
     start,
     debug=False,
-    fixed=[0, 1],
+    fixed=[0, 0],
+    bounds=[[0, 1000], [1, 70]],
 ):
     basename = f"spectra_{sps_name}_9.0.npz"
     filename = ppxf_dir / "sps_models" / basename
     if not filename.is_file():
         url = "https://raw.githubusercontent.com/micappe/ppxf_data/main/" + basename
         request.urlretrieve(url, filename)
-
     sps = lib.sps_lib(filename, velscale, fwhm)
-    bounds = [[200, 1000], [1, 100]]
     t = clock()
     pp = ppxf(
         sps.templates,
@@ -297,7 +296,7 @@ def main():
     fibre = 362
     fwhm = 0.5
     redshift = 0.0015
-    window = [5000, 5250]
+    window = [4750, 5300]
     c = 299792.458
     vel = c * np.log(1 + redshift)  # eq.(8) of Cappellari (2017)
     start = [vel, 15]  # (km/s), starting guess for [V, sigma]
