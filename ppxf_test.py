@@ -216,7 +216,7 @@ def velcompare(
     window,
     redshift,
     start,
-    fixed=[0, 1],
+    fixed=[0, 0],
     bounds=None,
     mag=20,
 ):
