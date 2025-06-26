@@ -82,6 +82,7 @@ def rebin_wavelengths(f, w):
     ln_f, ln_w, velscale = util.log_rebin(w, f)
     ln_f = ln_f / np.median(ln_f)  # normalize spectrum to avoid numerical issues
     noise = np.full_like(ln_f, 0.0047)  # assume constant noise per pixel here
+    print(len(ln_f), len(ln_w), velscale)
     return noise, ln_f, ln_w, velscale
 
 
@@ -150,8 +151,8 @@ def compared_data(field, field_number, matched_data):
     hduc = fits.open(matched_data)
     datac = hduc[1].data  # type: ignore
 
-    datac_map = {row[0]: idx for idx, row in enumerate(datac)}
-    # print(datac_map)
+    datac_map = {row[1]: [idx, row[0]] for idx, row in enumerate(datac)}
+    print(datac_map)
     data = []
     for fibre_number, row in enumerate(dataf, start=0):
         if row[0] in datac_map:
@@ -305,7 +306,7 @@ def main():
     field = 1
     fibre = 362
     fwhm = 0.5
-    redshift = 0.0015
+    redshift = 0.00183
     window = [4750, 5300]
     bounds = None
     max_magnitude = 19
@@ -316,7 +317,7 @@ def main():
 
     plot_single(field, fibre, redshift, fwhm, window, sps_name, start, bounds=bounds)
 
-    matchdata = "Literature_Data/beasely2008_matches.fits"
+    matchdata = "Literature_Data/beasely2008_matches_redo.fits"
     fieldnum = 1
     field_fits = field_list[fieldnum - 1]
     field_file = field_listtxt[fieldnum - 1]
