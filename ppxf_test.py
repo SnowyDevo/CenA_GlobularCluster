@@ -82,7 +82,6 @@ def rebin_wavelengths(f, w):
     ln_f, ln_w, velscale = util.log_rebin(w, f)
     ln_f = ln_f / np.median(ln_f)  # normalize spectrum to avoid numerical issues
     noise = np.full_like(ln_f, 0.0047)  # assume constant noise per pixel here
-    print(len(ln_f), len(ln_w), velscale)
     return noise, ln_f, ln_w, velscale
 
 
@@ -152,13 +151,15 @@ def compared_data(field, field_number, matched_data):
     datac = hduc[1].data  # type: ignore
 
     datac_map = {row[1]: [idx, row[0]] for idx, row in enumerate(datac)}
-    print(datac_map)
     data = []
-    for fibre_number, row in enumerate(dataf, start=0):
+    for fibre_number, row in enumerate(dataf, start=1):
         if row[0] in datac_map:
-            rvidx = datac_map[row[0]]
-            radial_velocity = datac[rvidx][1]
-            # print(f"DEBUG: {radial_velocity} RV : {row[0]}")
+            rvidx = datac_map[row[0]][0]
+            fibre_numberdebug = datac_map[row[0]][1]
+            radial_velocity = datac[rvidx][7]
+            print(
+                f"DEBUG: {radial_velocity} RV : {row[0]}\n       {fibre_numberdebug} {fibre_number}"
+            )
             if radial_velocity <= 2000:
                 data.append([field_number, fibre_number, radial_velocity])
     return data
@@ -220,6 +221,7 @@ def velcompare(
     fixed=[0, 0],
     bounds=None,
     mag=20,
+    debug=False,
 ):
     df = pd.read_csv(
         str(fielddir),
@@ -262,16 +264,16 @@ def velcompare(
                 x.append(data_rv)
                 mags.append(magnitude)
                 fits.append((lam, gal, fit))
-
-    _, ax = plt.subplots(ncols=2, nrows=5)
-    ax = ax.ravel()
-    for i, p in enumerate(fits):
-        lam, gal, fit = p
-        ax[i].plot(lam, gal, "k", label=f"B08: {x[i]}")
-        ax[i].plot(lam, fit, "r", label=f"OURDATA: {(y[i]+x[i]):.0f}")
-        ax[i].legend()
-        ax[i].set_ylabel(f"MAG: {mags[i]}")
-    plt.show()
+    if debug:
+        _, ax = plt.subplots(ncols=4, nrows=25)
+        ax = ax.ravel()
+        for i, p in enumerate(fits):
+            lam, gal, fit = p
+            ax[i].plot(lam, gal, "k", label=f"B08: {x[i]}")
+            ax[i].plot(lam, fit, "r", label=f"OURDATA: {(y[i]+x[i]):.0f}")
+            ax[i].legend()
+            ax[i].set_ylabel(f"MAG: {mags[i]}")
+        plt.show()
 
     plt.figure()
     scatter = plt.scatter(x, y, c=mags, cmap="viridis")
