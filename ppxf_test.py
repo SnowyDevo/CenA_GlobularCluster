@@ -96,8 +96,8 @@ def ppxf_plot(
     noise,
     start,
     debug=False,
-    fixed=[0, 1],
-    bounds=[[0, 1000], [1, 70]],
+    fixed=[0, 0],
+    bounds=[[0, 1000], [1, 50]],
 ):
     basename = f"spectra_{sps_name}_9.0.npz"
     filename = ppxf_dir / "sps_models" / basename
@@ -155,11 +155,11 @@ def compared_data(field, field_number, matched_data):
     for fibre_number, row in enumerate(dataf, start=1):
         if row[0] in datac_map:
             rvidx = datac_map[row[0]][0]
-            fibre_numberdebug = datac_map[row[0]][1]
             radial_velocity = datac[rvidx][7]
-            print(
-                f"DEBUG: {radial_velocity} RV : {row[0]}\n       {fibre_numberdebug} {fibre_number}"
-            )
+            fibre_numberdebug = datac_map[row[0]][1]
+            # print(
+            #     f"DEBUG: {radial_velocity} RV : {row[0]}\n       {fibre_numberdebug} {fibre_number}"
+            # )
             if radial_velocity <= 2000:
                 data.append([field_number, fibre_number, radial_velocity])
     return data
@@ -201,10 +201,11 @@ def _velcompare_multi(args):
             bounds=bounds,
         )
         ppxf_rv = pp.sol[0]
-        results = ppxf_rv, data_rv, magnitude, pp.lam, pp.galaxy, pp.bestfit
-        print(
-            f"> Values: {ppxf_rv} {data_rv} {magnitude}\n> Fibre: {fibrenum, fieldnum}"
-        )
+        ppxf_sigma = pp.sol[1]
+        results = ppxf_rv, data_rv, magnitude, pp.lam, pp.galaxy, pp.bestfit, ppxf_sigma
+        # print(
+        #     f"> Values: {ppxf_rv} {data_rv} {magnitude}\n> Fibre: {fibrenum, fieldnum}"
+        # )
         return results
     else:
         return None
@@ -234,6 +235,7 @@ def velcompare(
     x = []
     mags = []
     fits = []
+    yerr = []
     tasks = [
         (
             fieldnum,
@@ -259,11 +261,12 @@ def velcompare(
         )
         for xymag in results:
             if xymag != None:
-                ppxf_rv, data_rv, magnitude, lam, gal, fit = xymag
+                ppxf_rv, data_rv, magnitude, lam, gal, fit, sigma = xymag
                 y.append(ppxf_rv - data_rv)
                 x.append(data_rv)
                 mags.append(magnitude)
                 fits.append((lam, gal, fit))
+                yerr.append(sigma)
     if debug:  # whatever tf
         _, ax = plt.subplots(ncols=4, nrows=25)
         ax = ax.ravel()
@@ -271,11 +274,10 @@ def velcompare(
             lam, gal, fit = p
             ax[i].plot(lam, gal, "k", label=f"B08: {x[i]}")
             ax[i].plot(lam, fit, "r", label=f"OURDATA: {(y[i]+x[i]):.0f}")
-            ax[i].legend()
-            ax[i].set_ylabel(f"MAG: {mags[i]}")
         plt.show()
 
     plt.figure()
+    plt.errorbar(x, y, yerr, capsize=5, barsabove=False, fmt=" b")
     scatter = plt.scatter(x, y, c=mags, cmap="viridis")
     cb = plt.colorbar(scatter)
     cb.set_label("Magnitude")  # label for colorbar
@@ -284,6 +286,7 @@ def velcompare(
     plt.title("pPXF Radial Velocity to Beasely2008 Matches")
     plt.grid()
     plt.show()
+    return x, y, yerr, mags, fits
 
 
 def plot_single(field, fibre, redshift, fwhm, window, sps_name, start, bounds=None):
@@ -305,19 +308,19 @@ def plot_single(field, fibre, redshift, fwhm, window, sps_name, start, bounds=No
 
 
 def main():
-    field = 1
-    fibre = 362
     fwhm = 0.5
     redshift = 0.00183
     window = [4750, 5300]
-    bounds = None
+    bounds = [[-200, 1000], [1, 100]]
     max_magnitude = 19
     c = 299792.458
     vel = c * np.log(1 + redshift)  # eq.(8) of Cappellari (2017)
     start = [vel, 15]  # (km/s), starting guess for [V, sigma]
     sps_name = "emiles"
 
-    plot_single(field, fibre, redshift, fwhm, window, sps_name, start, bounds=bounds)
+    # field = 1
+    # fibre = 362
+    # plot_single(field, fibre, redshift, fwhm, window, sps_name, start, bounds=bounds)
 
     matchdata = "Literature_Data/beasely2008_matches_redo.fits"
     fieldnum = 1
@@ -325,7 +328,7 @@ def main():
     field_file = field_listtxt[fieldnum - 1]
     data = compared_data(field_fits, fieldnum, matchdata)
 
-    velcompare(
+    x, y, yerr, mags, _ = velcompare(
         field_file,
         data,
         sps_name,
@@ -336,6 +339,18 @@ def main():
         bounds=bounds,
         mag=max_magnitude,
     )
+    df = pd.DataFrame(
+        {
+            "RV B08": x,
+            "RV AAO - RV B08": y,
+            "RV Error": yerr,
+            "Magnitude": mags,
+        }
+    )
+    csvdirectory = save_directory / "CSV"
+    os.makedirs(csvdirectory, exist_ok=True)
+    csvfile = str(csvdirectory / "data.csv")
+    df.to_csv(csvfile)
 
 
 if __name__ == "__main__":
