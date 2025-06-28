@@ -264,7 +264,7 @@ def velcompare(
                 x.append(data_rv)
                 mags.append(magnitude)
                 fits.append((lam, gal, fit))
-    if debug:
+    if debug:  # whatever tf
         _, ax = plt.subplots(ncols=4, nrows=25)
         ax = ax.ravel()
         for i, p in enumerate(fits):
