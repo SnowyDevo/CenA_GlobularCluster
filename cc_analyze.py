@@ -8,13 +8,13 @@ from astropy.io import fits
 from natsort import natsorted
 from tqdm import tqdm
 
-from crosscorr import CrossCorrelate as CC
+from CrossCorr.crosscorr import CrossCorrelate as CC
 from field_analyzer import Fields as FDS
 
 matplotlib.use("QtAgg")
 num_cores = os.cpu_count()
 
-templates = "MILES_library_v9.1_FITS"
+templates = "Literature_Data/MILES_library_v9.1_FITS"
 field_list = [
     "CenA_2dF_Final_Spectra/field1_combined_latest.fits",
     "CenA_2dF_Final_Spectra/field2_combined.fits",

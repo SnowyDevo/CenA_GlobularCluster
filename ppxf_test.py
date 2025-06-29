@@ -339,6 +339,7 @@ def main():
         bounds=bounds,
         mag=max_magnitude,
     )
+
     df = pd.DataFrame(
         {
             "RV B08": x,
@@ -347,6 +348,7 @@ def main():
             "Magnitude": mags,
         }
     )
+
     csvdirectory = save_directory / "CSV"
     os.makedirs(csvdirectory, exist_ok=True)
     csvfile = str(csvdirectory / "data.csv")
