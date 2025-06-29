@@ -31,7 +31,7 @@ template_list = natsorted(
 
 
 def cc_repeat(spectra, save_directory, window, debug=False, wl=95, po=2, sigma=31):
-    fig, ax = plt.subplots(nrows=5, ncols=5)
+    _, ax = plt.subplots(nrows=5, ncols=5)
     ax = ax.ravel()
     for i, template_entry in enumerate(template_list[0:25], start=0):
         template = f"{templates}/{template_entry}"

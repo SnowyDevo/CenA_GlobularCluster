@@ -156,7 +156,7 @@ def compared_data(field, field_number, matched_data):
         if row[0] in datac_map:
             rvidx = datac_map[row[0]][0]
             radial_velocity = datac[rvidx][7]
-            fibre_numberdebug = datac_map[row[0]][1]
+            # fibre_numberdebug = datac_map[row[0]][1]
             # print(
             #     f"DEBUG: {radial_velocity} RV : {row[0]}\n       {fibre_numberdebug} {fibre_number}"
             # )
