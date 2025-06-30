@@ -144,12 +144,22 @@ class Compare:
             plt.show()
 
         plt.figure()
-        plt.errorbar(x, y, yerr, capsize=5, barsabove=False, fmt=" b")
-        scatter = plt.scatter(x, y, c=mags, cmap="viridis")
+        plt.errorbar(
+            x,
+            y,
+            yerr,
+            capsize=5,
+            barsabove=False,
+            fmt="none",
+            ecolor="gray",
+            alpha=0.7,
+            zorder=1,
+        )
+        scatter = plt.scatter(x, y, c=mags, cmap="viridis", zorder=2)
         cb = plt.colorbar(scatter)
         cb.set_label("Magnitude")  # label for colorbar
-        plt.ylabel(rf"$v_r-$Beasely")
-        plt.xlabel(rf"Beasely")
+        plt.ylabel(r"$v_{AAO}-v_{B08}$")
+        plt.xlabel(r"$v_{B08}$")
         plt.title("pPXF Radial Velocity to Beasely2008 Matches")
         plt.grid()
         plt.show()
