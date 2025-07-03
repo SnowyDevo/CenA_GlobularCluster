@@ -12,8 +12,7 @@ from natsort import natsorted
 
 sys.path.insert(0, "PP")
 
-from PP import analyzedata as ad
-from PP import getvelocity as gv
+from ppxfanalyze import analyze as ad
 
 matplotlib.use("QtAgg")
 
@@ -41,7 +40,7 @@ def plot_single(field, fibre, redshift, fwhm, window, sps_name, start, bounds=No
     hdu = fits.open(file)
     data = hdu[0].data  # type: ignore
     header = hdu[0].header  # type: ignore
-    vget = gv.Velocity(data, header, window)
+    vget = ad.Velocity(data, header, window)
     pp = vget.pp(sps_name, fwhm, redshift, start=start, bounds=bounds)
 
     pp.plot()
