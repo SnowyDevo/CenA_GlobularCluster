@@ -257,7 +257,7 @@ class Compare:
             for i, pp in enumerate(pplist):
                 pp.plot()
                 plt.title(f"pPXF of data with RV = {pp.sol[0]}")
-                plt.savefig(f"{directory}/RV_{y:.3g}.png")
+                plt.savefig(f"{directory}/RV_{y[i]:.3g}.png")
                 plt.close()
 
         plt.figure()
