@@ -10,7 +10,7 @@ import ppxf.ppxf_util as util
 from astropy.io import fits
 from natsort import natsorted
 
-sys.path.insert(0, "PP")
+sys.path.insert(0, "ppxfanalyze")
 
 from ppxfanalyze import analyze as ad
 
@@ -78,6 +78,7 @@ def main():
         mag=max_magnitude,
         debug=True,
         gpactive=True,
+        saveppxf=True,
     )
 
     df = pd.DataFrame(

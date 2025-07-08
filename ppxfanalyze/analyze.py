@@ -144,13 +144,7 @@ def _velcompare_multi(args):
 
     if np.all(vget.f == 0.0) == False and magnitude < mag:
         pp = vget.pp(sps_name, fwhm, redshift, start, fixed, bounds, gpactive=gpactive)
-
-        ppxf_rv = pp.sol[0]
-        sigma = pp.sol[1]
-        lam = pp.lam
-        gal = pp.galaxy
-        bestfit = pp.bestfit
-        results = ppxf_rv, literature_rv, magnitude, lam, gal, bestfit, sigma
+        results = pp, literature_rv, magnitude
         return results
     else:
         return None
@@ -199,12 +193,14 @@ class Compare:
         mag=20,
         debug=False,
         gpactive=True,
+        saveppxf=False,
     ):
         y = []
         x = []
         mags = []
         fits = []
         yerr = []
+        pplist = []
         tasks = [
             (
                 self.fielddata,
@@ -230,12 +226,20 @@ class Compare:
             )
             for xymag in results:
                 if xymag != None:
-                    ppxf_rv, data_rv, magnitude, lam, gal, fit, sigma = xymag
+                    pp, data_rv, magnitude = xymag
+                    # get pp data
+                    ppxf_rv = pp.sol[0]
+                    lam = pp.lam
+                    gal = pp.galaxy
+                    fit = pp.bestfit
+                    sigma = pp.sol[1]
+                    # append into arrays
                     y.append(ppxf_rv - data_rv)
                     x.append(data_rv)
                     mags.append(magnitude)
                     fits.append((lam, gal, fit))
                     yerr.append(sigma)
+                    pplist.append(pp)
         if debug:
             _, ax = plt.subplots(ncols=2, nrows=5)
             ax = ax.ravel()
@@ -244,7 +248,17 @@ class Compare:
                     lam, gal, fit = p
                     ax[i].plot(lam, gal, "k", label=f"B08: {x[i]}")
                     ax[i].plot(lam, fit, "r", label=f"OURDATA: {(y[i]+x[i]):.0f}")
+                    ax[i].set_ylim(-1, 6)
             plt.show()
+
+        if saveppxf:
+            directory = "Fits_Processing/pPXF_results"
+            os.makedirs(directory, exist_ok=True)
+            for i, pp in enumerate(pplist):
+                pp.plot()
+                plt.title(f"pPXF of data with RV = {pp.sol[0]}")
+                plt.savefig(f"{directory}/RV_{y:.3g}.png")
+                plt.close()
 
         plt.figure()
         plt.errorbar(
