@@ -4,6 +4,7 @@ from pathlib import Path
 from time import perf_counter as clock
 from urllib import request
 
+import astropy.units as u
 import matplotlib
 import matplotlib.pyplot as plt
 import numpy as np
@@ -11,6 +12,8 @@ import ppxf.ppxf_util as util
 import ppxf.sps_util as lib
 from astropy.io import fits
 from ppxf.ppxf import ppxf
+from specutils import Spectrum
+from specutils.manipulation import FluxConservingResampler
 from tqdm import tqdm
 
 matplotlib.use("QtAgg")
@@ -23,13 +26,13 @@ num_cores = os.cpu_count()
 
 
 class Velocity:
-    def __init__(self, data, header, window) -> None:
+    def __init__(self, data, header, variance, window) -> None:
         crval = header["CRVAL1"]
         cdelt = header["CDELT1"]
         crpix = header.get("CRPIX1", 1.0)  # default to 1 if missing
 
         f = np.array(data)
-        w = crval + (np.arange(len(f)) - (crpix - 1)) * cdelt
+        w = np.array(crval + (np.arange(len(f)) - (crpix - 1)) * cdelt)
 
         if window == None:
             self.f = f
@@ -48,8 +51,12 @@ class Velocity:
 
         ln_f, ln_w, velscale = util.log_rebin(self.w, self.f)
         ln_f = ln_f / np.median(ln_f)
-        noise = np.full_like(ln_f, 10)
-
+        resample = FluxConservingResampler()
+        input_spectrum = Spectrum(
+            flux=f * u.mJy, spectral_axis=w * u.AA  # type: ignore
+        )
+        variance = np.array(variance) * u.Angstrom  # type: ignore
+        noise = resample(input_spectrum, variance)
         self.ln_flux = ln_f
         self.ln_lam1 = ln_w
         self.velscale = velscale
@@ -112,7 +119,7 @@ class Velocity:
             if prec <= 1000:
                 prec = int(prec)  # two digits of uncertainty
                 print(
-                    f"Best-fitting redshift z = {redshift_fit:#.{prec}f} "
+                    f"Best-fitting redshift z = {redshift_fit:#.{prec}f}"
                     f"+/- {redshift_err:#.{prec}f}"
                 )
             else:
@@ -139,7 +146,8 @@ def _velcompare_multi(args):
     hdu = fits.open(field)
     data = hdu[0].data[fibrenum - 1]  # type: ignore
     header = hdu[0].header  # type: ignore
-    vget = Velocity(data, header, window)
+    variance = hdu[1].data[fibrenum - 1]  # type:ignore
+    vget = Velocity(data, header, variance, window)
     magnitude = hdu[2].data[fibrenum - 1][10]  # type: ignore
 
     if np.all(vget.f == 0.0) == False and magnitude < mag:
@@ -257,7 +265,7 @@ class Compare:
             for i, pp in enumerate(pplist):
                 pp.plot()
                 plt.title(f"pPXF of data with RV = {pp.sol[0]}")
-                plt.savefig(f"{directory}/RV_{y[i]:.3g}.png")
+                plt.savefig(f"{directory}/{x[i]:.4g}.png")
                 plt.close()
 
         plt.figure()

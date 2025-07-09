@@ -34,13 +34,12 @@ field_list = [
 
 
 def plot_single(field, fibre, redshift, fwhm, window, sps_name, start, bounds=None):
-    file = (
-        save_directory / "rows_fits_output" / f"field_{field}" / f"fibre_{fibre}.fits"
-    )
+    file = field_list[field - 1]
     hdu = fits.open(file)
-    data = hdu[0].data  # type: ignore
+    data = hdu[0].data[fibre - 1]  # type: ignore
     header = hdu[0].header  # type: ignore
-    vget = ad.Velocity(data, header, window)
+    variance = hdu[1].data[fibre - 1]  # type: ignore
+    vget = ad.Velocity(data, header, variance, window)
     pp = vget.pp(sps_name, fwhm, redshift, start=start, bounds=bounds)
 
     pp.plot()
@@ -51,7 +50,7 @@ def plot_single(field, fibre, redshift, fwhm, window, sps_name, start, bounds=No
 def main():
     fwhm = 0.5
     redshift = 0.00183
-    window = [4000, 5680]
+    window = [4000, 5300]
     bounds = [[-200, 1000], [1, 1000]]
     max_magnitude = 100
     c = 299792.458
@@ -99,5 +98,7 @@ def main():
 if __name__ == "__main__":
     main()
 
+# rebin stuff?
+# 50 matches on hughes
 # Green flag b/c emiles is giving me
 # resample dimmer spectras
