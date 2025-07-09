@@ -48,7 +48,7 @@ class Velocity:
 
         ln_f, ln_w, velscale = util.log_rebin(self.w, self.f)
         ln_f = ln_f / np.median(ln_f)
-        noise = np.full_like(ln_f, 0.0047)
+        noise = np.full_like(ln_f, 10)
 
         self.ln_flux = ln_f
         self.ln_lam1 = ln_w
