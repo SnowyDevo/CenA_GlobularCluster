@@ -39,7 +39,7 @@ def plot_single(field, fibre, redshift, fwhm, window, sps_name, start, bounds=No
     data = hdu[0].data[fibre - 1]  # type: ignore
     header = hdu[0].header  # type: ignore
     variance = hdu[1].data[fibre - 1]  # type: ignore
-    vget = ad.Velocity(data, header, variance, window, fibre)
+    vget = ad.Velocity(data, header, variance, window)
     pp = vget.pp(sps_name, fwhm, redshift, start=start, bounds=bounds)
 
     pp.plot()
@@ -62,7 +62,7 @@ def main():
     # fibre = 362
     # plot_single(field, fibre, redshift, fwhm, window, sps_name, start, bounds=bounds)
 
-    matchdata = "Literature_Data/beasely2008_matches_redo.fits"
+    matchdata = "Literature_Data/hughesmatches.fits"
     compare = ad.Compare(field_list, 1, save_directory)
     data = compare.compare_data(matchdata)
 

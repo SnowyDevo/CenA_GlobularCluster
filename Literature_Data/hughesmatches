@@ -1,313 +1,0 @@
-SIMPLE  =                    T / Standard FITS format                           BITPIX  =                    8 / Character data                                 NAXIS   =                    1 / Text string                                    NAXIS1  =                11577 / Number of characters                           VOTMETA =                    T / Table metadata in VOTable format               EXTEND  =                    T / There are standard extensions                  COMMENT                                                                         COMMENT The data in this primary HDU consists of bytes which                    COMMENT comprise a VOTABLE document.                                            COMMENT The VOTable describes the metadata of the table contained               COMMENT in the following BINTABLE extension.                                    COMMENT Such a BINTABLE extension can be used on its own as a perfectly         COMMENT good table, but the information from this HDU may provide some          COMMENT useful additional metadata.                                             COMMENT There is one following BINTABLE.                                        NTABLE  =                    1 / Number of following BINTABLE HDUs              END                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             <?xml version='1.0'?>
-<VOTABLE version="1.4"
- xmlns="http://www.ivoa.net/xml/VOTable/v1.3">
-<!--
- !  VOTable written by STIL version 4.3-2 (uk.ac.starlink.votable.VOTableWriter)
- !  at 2025-07-09T17:17:30
- !-->
-<RESOURCE>
-<!-- Describes BINTABLE extensions in the following HDU.-->
-<TABLE name="Joined" nrows="50">
-<PARAM arraysize="12" datatype="char" name="CDS-CAT" value="J/ApJ/947/34">
-<DESCRIPTION>Catalogue designation in CDS nomenclature</DESCRIPTION>
-</PARAM>
-<PARAM arraysize="19" datatype="char" name="CDS-NAME" value="J/ApJ/947/34/table3">
-<DESCRIPTION>Table name in METAtab</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="CENRA" value="3.51451133709925">
-<DESCRIPTION>Field Centre RA (Radians) (as per tweak)</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="CENDEC" value="-0.750826099797527">
-<DESCRIPTION>Field Centre DEC (Radians) (as per tweak)</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="CENEQNX" value="2000.0">
-<DESCRIPTION>Equinox of the above</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="APPRA" value="3.5194658270665">
-<DESCRIPTION>Apparent RA (Radians) (as per tweak)</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="APPDEC" value="-0.752509548089384">
-<DESCRIPTION>Apparent Dec (Radians) (as per tweak)</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="APPEPOCH" value="58543.4140724158">
-<DESCRIPTION>Epoch of above</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="CONFMJD" value="58543.7038353934">
-<DESCRIPTION>MJD configured for (in configure)</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="ACTMJD" value="58540.5107291667">
-<DESCRIPTION>Actual observation MJD (tweak time)</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="ATMPRES" value="889.299987792969">
-<DESCRIPTION>Atmospheric pressure (millibars) (tweak)</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="ATMRHUM" value="34.0000003576279">
-<DESCRIPTION>Atmospheric relative humidity (percent) (tweak)</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="ATMTEMP" value="20.0500122070313">
-<DESCRIPTION>Atmospheric temperature (celsius) (tweak)</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="MIRRTEMP" value="16.4500061035156">
-<DESCRIPTION>Mirror temperature (celsius) (tweak)</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="DOMETEMP" value="18.7499938964844">
-<DESCRIPTION>Dome temperature (celsius) (tweak)</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="SP1WLEN" value="600.0">
-<DESCRIPTION>Spectrograph 1 (A) wavelength (nm) (tweak)</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="SP2WLEN" value="600.0">
-<DESCRIPTION>Spectrograph 2 (B) wavelength (nm) (tweak)</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="GUIWLEN" value="500.0">
-<DESCRIPTION>Guider wavelength (nm) (tweak)</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="TELMA" value="28.3">
-<DESCRIPTION>AAT CCS MA value (tweak)</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="TELME" value="81.94">
-<DESCRIPTION>AAT CCS ME value (tweak)</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="TELNP" value="1.73">
-<DESCRIPTION>AAT CCS NP value (tweak)</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="TELCH" value="-30.2">
-<DESCRIPTION>AAT CCS CH value (tweak)</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="ADC_A" value="-0.773265543744729">
-<DESCRIPTION>Presumed ADC position - ADC plate A</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="ADC_B" value="-3.91485819774473">
-<DESCRIPTION>Presumed ADC position - ADC plate B</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="TELPAR01" value="0.0">
-<DESCRIPTION>2dF Telescope model parameter 1</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="TELPAR02" value="0.999764173120551">
-<DESCRIPTION>2dF Telescope model parameter 2</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="TELPAR03" value="-0.0226679277102237">
-<DESCRIPTION>2dF Telescope model parameter 3</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="TELPAR04" value="0.0">
-<DESCRIPTION>2dF Telescope model parameter 4</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="TELPAR05" value="0.02257060859813">
-<DESCRIPTION>2dF Telescope model parameter 5</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="TELPAR06" value="0.999638911008868">
-<DESCRIPTION>2dF Telescope model parameter 6</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="TELPAR07" value="0.0">
-<DESCRIPTION>2dF Telescope model parameter 7</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="TELPAR08" value="1.0">
-<DESCRIPTION>2dF Telescope model parameter 8</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="TELPAR09" value="0.0">
-<DESCRIPTION>2dF Telescope model parameter 9</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="TELPAR10" value="0.0">
-<DESCRIPTION>2dF Telescope model parameter 10</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="TELPAR11" value="0.0">
-<DESCRIPTION>2dF Telescope model parameter 11</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="TELPAR12" value="1.33667137E7">
-<DESCRIPTION>2dF Telescope model parameter 12</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="TELPAR13" value="1.08945E9">
-<DESCRIPTION>2dF Telescope model parameter 13</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="TELPAR14" value="6.21E11">
-<DESCRIPTION>2dF Telescope model parameter 14</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="TELPAR15" value="3.312E14">
-<DESCRIPTION>2dF Telescope model parameter 15</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="TELPAR16" value="344.950887333795">
-<DESCRIPTION>2dF Telescope model parameter 16</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="TELPAR17" value="1936.69553233691">
-<DESCRIPTION>2dF Telescope model parameter 17</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="TELPAR18" value="0.0">
-<DESCRIPTION>2dF Telescope model parameter 18</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="TELPAR19" value="0.0">
-<DESCRIPTION>2dF Telescope model parameter 19</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="TELPAR20" value="0.0">
-<DESCRIPTION>2dF Telescope model parameter 20</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="TWKOBMAX" value="47.0249349651962">
-<DESCRIPTION>Optimize mode max err obj fibres (microns)</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="TWKOBAVE" value="6.74161292258461">
-<DESCRIPTION>Optimize mode ave err obj fibres (microns)</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="TWKGUMAX" value="44.5601371389722">
-<DESCRIPTION>Optimize mode max err gui fibres (microns)</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="TWKGUAVE" value="13.2551930767226">
-<DESCRIPTION>Optimize mode ave err gui fibres (microns)</DESCRIPTION>
-</PARAM>
-<PARAM datatype="double" name="TWKINTER" value="600.0">
-<DESCRIPTION>Tweak Optimize mode interval (seconds)</DESCRIPTION>
-</PARAM>
-<PARAM datatype="int" name="WLNSUSD" value="0">
-<DESCRIPTION>Number of objects using specific wavelengths</DESCRIPTION>
-</PARAM>
-<PARAM datatype="int" name="UNAL-OBJ" value="678">
-<DESCRIPTION>Number of unallocated objects</DESCRIPTION>
-</PARAM>
-<PARAM datatype="int" name="UNAL-GUI" value="56">
-<DESCRIPTION>Number of unallocated guide stars</DESCRIPTION>
-</PARAM>
-<PARAM datatype="int" name="UNAL-SKY" value="71">
-<DESCRIPTION>Number of unallocated skys</DESCRIPTION>
-</PARAM>
-<PARAM datatype="int" name="ALLOCOBJ" value="350">
-<DESCRIPTION>Number of allocated objects</DESCRIPTION>
-</PARAM>
-<PARAM datatype="int" name="ALLOCGUI" value="7">
-<DESCRIPTION>Number of allocated guide stars</DESCRIPTION>
-</PARAM>
-<PARAM datatype="int" name="ALLOCSKY" value="25">
-<DESCRIPTION>Number of allocated skys</DESCRIPTION>
-</PARAM>
-<PARAM datatype="int" name="TWKODUR" value="3600">
-<DESCRIPTION>Observation duration (seconds)</DESCRIPTION>
-</PARAM>
-<PARAM arraysize="19" datatype="char" name="ACTUTC" value="2019-02-26T12:15:27">
-<DESCRIPTION>UT of tweak (ACTMJD as a string)</DESCRIPTION>
-</PARAM>
-<PARAM arraysize="6" datatype="char" name="LABEL" value="Field1">
-<DESCRIPTION>Field name</DESCRIPTION>
-</PARAM>
-<PARAM arraysize="*" datatype="char" name="PROGID" value="">
-<DESCRIPTION>Program id</DESCRIPTION>
-</PARAM>
-<PARAM arraysize="6" datatype="char" name="MODE" value="NORMAL">
-<DESCRIPTION>Mode (SWITCH or NORMAL)</DESCRIPTION>
-</PARAM>
-<PARAM arraysize="40" datatype="char" name="FILENAME" value="/instsoft/2dF/temp/field1_beasley_p0.sds">
-<DESCRIPTION>Configuration File name</DESCRIPTION>
-</PARAM>
-<PARAM arraysize="26" datatype="char" name="TWKMODE" value="Optimization over Duration">
-<DESCRIPTION>Tweak mode - traditional or optimize</DESCRIPTION>
-</PARAM>
-<PARAM datatype="int" name="EXTLEVEL" value="1">
-<DESCRIPTION>Level in hierarchical structure</DESCRIPTION>
-</PARAM>
-<PARAM datatype="int" name="PAD1" value="0">
-<DESCRIPTION>Padding required by FTF task usage of SDS</DESCRIPTION>
-</PARAM>
-<PARAM arraysize="33" datatype="char" name="Match type" value="Pair match; Best match, symmetric">
-<DESCRIPTION>Type of match which created this table</DESCRIPTION>
-</PARAM>
-<PARAM arraysize="3" datatype="char" name="Match algorithm" value="Sky">
-<DESCRIPTION>Matching algorithm which created this table</DESCRIPTION>
-</PARAM>
-<INFO name="Max Error" value="1.0"/>
-<PARAM arraysize="82" datatype="char" name="Join Type" value="1 and 2 (An output row for each row represented in both input tables (INNER JOIN))">
-<DESCRIPTION>Determines which rows appear in output table</DESCRIPTION>
-</PARAM>
-<PARAM arraysize="13" datatype="char" name="First input table" value="1: hughes.fit"/>
-<PARAM arraysize="30" datatype="char" name="Second input table" value="4: field1_combined_latest.fits"/>
-<FIELD arraysize="10" datatype="char" name="ID"/>
-<FIELD datatype="double" name="RAJ2000" unit="deg"/>
-<FIELD datatype="double" name="DEJ2000" unit="deg"/>
-<FIELD datatype="float" name="gmag" unit="mag"/>
-<FIELD datatype="float" name="rmag" unit="mag"/>
-<FIELD datatype="float" name="g-r0" unit="mag"/>
-<FIELD datatype="float" name="u-z0" unit="mag"/>
-<FIELD datatype="int" name="RVel1" unit="km/s">
-<VALUES null='-2147483648'/>
-</FIELD>
-<FIELD datatype="int" name="e_RVel1" unit="km/s">
-<VALUES null='-2147483648'/>
-</FIELD>
-<FIELD datatype="int" name="RVel2" unit="km/s">
-<VALUES null='-2147483648'/>
-</FIELD>
-<FIELD datatype="int" name="e_RVel2" unit="km/s">
-<VALUES null='-2147483648'/>
-</FIELD>
-<FIELD datatype="int" name="WRVel" unit="km/s"/>
-<FIELD datatype="int" name="e_WRVel" unit="km/s"/>
-<FIELD arraysize="16" datatype="char" name="Ref"/>
-<FIELD datatype="int" name="H21">
-<VALUES null='-2147483648'/>
-</FIELD>
-<FIELD arraysize="16" datatype="char" name="SimbadName"/>
-<FIELD datatype="int" name="recno"/>
-<FIELD arraysize="80" datatype="char" name="NAME"/>
-<FIELD datatype="double" name="RA"/>
-<FIELD datatype="double" name="DEC"/>
-<FIELD datatype="int" name="X"/>
-<FIELD datatype="int" name="Y"/>
-<FIELD datatype="short" name="XERR"/>
-<FIELD datatype="short" name="YERR"/>
-<FIELD datatype="double" name="THETA"/>
-<FIELD datatype="char" name="TYPE"/>
-<FIELD datatype="short" name="PIVOT"/>
-<FIELD datatype="double" name="MAGNITUDE"/>
-<FIELD datatype="int" name="PID"/>
-<FIELD arraysize="80" datatype="char" name="COMMENT"/>
-<FIELD arraysize="10" datatype="char" name="RETRACTOR"/>
-<FIELD datatype="double" name="WLEN"/>
-<FIELD datatype="double" name="PMRA"/>
-<FIELD datatype="double" name="PMDEC"/>
-<FIELD datatype="double" name="DELCOR" unit="km/s"/>
-<FIELD datatype="double" name="Separation" ucd="pos.angDistance" unit="arcsec">
-<DESCRIPTION>Distance between matched objects along a great circle</DESCRIPTION>
-</FIELD>
-<!-- Dummy VOTable - no DATA element -->
-</TABLE>
-</RESOURCE>
-</VOTABLE>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       XTENSION= 'BINTABLE'           / binary table extension                         BITPIX  =                    8 / 8-bit bytes                                    NAXIS   =                    2 / 2-dimensional table                            NAXIS1  =                  367 / width of table in bytes                        NAXIS2  =                   50 / number of rows in table                        PCOUNT  =                    0 / size of special data area                      GCOUNT  =                    1 / one data group                                 TFIELDS =                   36 / number of columns                              EXTNAME = 'Joined  '           / table name                                     TTYPE1  = 'ID      '           / label for column 1                             TFORM1  = '10A     '           / format for column 1                            TTYPE2  = 'RAJ2000 '           / label for column 2                             TFORM2  = 'D       '           / format for column 2                            TUNIT2  = 'deg     '           / units for column 2                             TTYPE3  = 'DEJ2000 '           / label for column 3                             TFORM3  = 'D       '           / format for column 3                            TUNIT3  = 'deg     '           / units for column 3                             TTYPE4  = 'gmag    '           / label for column 4                             TFORM4  = 'E       '           / format for column 4                            TUNIT4  = 'mag     '           / units for column 4                             TTYPE5  = 'rmag    '           / label for column 5                             TFORM5  = 'E       '           / format for column 5                            TUNIT5  = 'mag     '           / units for column 5                             TTYPE6  = 'g-r0    '           / label for column 6                             TFORM6  = 'E       '           / format for column 6                            TUNIT6  = 'mag     '           / units for column 6                             TTYPE7  = 'u-z0    '           / label for column 7                             TFORM7  = 'E       '           / format for column 7                            TUNIT7  = 'mag     '           / units for column 7                             TTYPE8  = 'RVel1   '           / label for column 8                             TFORM8  = 'J       '           / format for column 8                            TUNIT8  = 'km/s    '           / units for column 8                             TTYPE9  = 'e_RVel1 '           / label for column 9                             TFORM9  = 'J       '           / format for column 9                            TUNIT9  = 'km/s    '           / units for column 9                             TTYPE10 = 'RVel2   '           / label for column 10                            TFORM10 = 'J       '           / format for column 10                           TUNIT10 = 'km/s    '           / units for column 10                            TTYPE11 = 'e_RVel2 '           / label for column 11                            TFORM11 = 'J       '           / format for column 11                           TUNIT11 = 'km/s    '           / units for column 11                            TTYPE12 = 'WRVel   '           / label for column 12                            TFORM12 = 'J       '           / format for column 12                           TUNIT12 = 'km/s    '           / units for column 12                            TTYPE13 = 'e_WRVel '           / label for column 13                            TFORM13 = 'J       '           / format for column 13                           TUNIT13 = 'km/s    '           / units for column 13                            TTYPE14 = 'Ref     '           / label for column 14                            TFORM14 = '16A     '           / format for column 14                           TTYPE15 = 'H21     '           / label for column 15                            TFORM15 = 'J       '           / format for column 15                           TTYPE16 = 'SimbadName'         / label for column 16                            TFORM16 = '16A     '           / format for column 16                           TTYPE17 = 'recno   '           / label for column 17                            TFORM17 = 'J       '           / format for column 17                           TTYPE18 = 'NAME    '           / label for column 18                            TFORM18 = '80A     '           / format for column 18                           TTYPE19 = 'RA      '           / label for column 19                            TFORM19 = 'D       '           / format for column 19                           TTYPE20 = 'DEC     '           / label for column 20                            TFORM20 = 'D       '           / format for column 20                           TTYPE21 = 'X       '           / label for column 21                            TFORM21 = 'J       '           / format for column 21                           TTYPE22 = 'Y       '           / label for column 22                            TFORM22 = 'J       '           / format for column 22                           TTYPE23 = 'XERR    '           / label for column 23                            TFORM23 = 'I       '           / format for column 23                           TTYPE24 = 'YERR    '           / label for column 24                            TFORM24 = 'I       '           / format for column 24                           TTYPE25 = 'THETA   '           / label for column 25                            TFORM25 = 'D       '           / format for column 25                           TTYPE26 = 'TYPE    '           / label for column 26                            TFORM26 = 'A       '           / format for column 26                           TTYPE27 = 'PIVOT   '           / label for column 27                            TFORM27 = 'I       '           / format for column 27                           TTYPE28 = 'MAGNITUDE'          / label for column 28                            TFORM28 = 'D       '           / format for column 28                           TTYPE29 = 'PID     '           / label for column 29                            TFORM29 = 'J       '           / format for column 29                           TTYPE30 = 'COMMENT '           / label for column 30                            TFORM30 = '80A     '           / format for column 30                           TTYPE31 = 'RETRACTOR'          / label for column 31                            TFORM31 = '10A     '           / format for column 31                           TTYPE32 = 'WLEN    '           / label for column 32                            TFORM32 = 'D       '           / format for column 32                           TTYPE33 = 'PMRA    '           / label for column 33                            TFORM33 = 'D       '           / format for column 33                           TTYPE34 = 'PMDEC   '           / label for column 34                            TFORM34 = 'D       '           / format for column 34                           TTYPE35 = 'DELCOR  '           / label for column 35                            TFORM35 = 'D       '           / format for column 35                           TUNIT35 = 'km/s    '           / units for column 35                            TTYPE36 = 'Separation'         / label for column 36                            TFORM36 = 'D       '           / format for column 36                           TUNIT36 = 'arcsec  '           / units for column 36                            TCOMM36 = 'Distance between matched objects along a great circle'               TUCD36  = 'pos.angDistance'    / VO Unified Content Descriptor for column 36    DATE-HDU= '2025-07-09T17:17:30' / Date of HDU creation (UTC)                    STILVERS= '4.3-2   '           / Version of STIL software                       STILCLAS= 'uk.ac.starlink.votable.UnifiedFitsTableWriter' / STIL Author class   END                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             H21-194226@iC,•z¿EbÚQ¡ì¥Añ·HAë¬è>˙·H?˛∏R          ﬂ     Ê   7                  [HSS2021] 194226   T17-1002                                                                        @cw!?¨øÁ„ëó[[8  ÿ…ˇ˛»mˇ˘ˇı@ç<y-àP Ú@2°GÆz·                                                                                    57        @Ç¿                     ?∂¶Ué•Z ?—¡íäH21-198648@iù^J82¿Eü h€ã¨Aõ
-=Aîff?.{@-p§          £     ™   4,7                [HSS2021] 198648   T17-1020                                                                        @'¸œ"øË&®6S˙ˇˇ-4ˇ˛ÙSˇ˘ @∆….P û@3ÃÃÃÃÕ                                                                                    34        @Ç¿                     ?ø√π#∫ ?∫˛˝ìàå*H21-202278@i’‰£É'¿EÉ_o“ÛAõ¬èAìÖ?c◊
-@@    ˇ             ˚   7,9                [HSS2021] 202278   T17-1050                                                                        @n_ñøËÀE‹=XˇˇÛˇˇ{ˇ¸ @’øj∫‘P ∆@3
-=p£◊                                                                                    31        @Ç¿                     ?∑ºÒœ£≥ ?§Ù]Bx¿øH21-207128@i!v5ÁBö¿EõzNz∑VA®ffA°GÆ?@  @E∏  Ò              Ô   7,9                [HSS2021] 207128   T17-1091                                                                        @>ÀÏ∏MøË"πô’
-ˇˇHCˇˇ/ ˇ¯ @EÏ√„?P ö@4µ¬è\(ˆ                                                                                    34        @Ç¿                     ?πp`|R ?∂¶uzGH21-210967@i"øáiÏ-¿EëY
-–>A®  A†·H?aGÆ¿    l              I   9,9                [HSS2021] 210967   T17-1124                                                                        @Ø5ÚgøËg5ÖàìˇˇëNˇˇG·ˇ¯ @14¡©P ¢@4µ¬è\(ˆ                                                                                    13        @Ç¿                     ?¥‘V≤≈Å ?∫Î‘¢¢XH21-212348@i#8\gﬂ„¿EsÌ¶a(9A§ı√Aû(ˆ?W
-=¿    W   '  V     O   4,7,9              [HSS2021] 212348   T17-1139                                                                        @5Ná—œøÁˆä¥CÛ  b’ˇˇLˇ˛ˇÚ@±uÈŸMP Ï@4Tz·GÆ                                                                                    28        @Ç¿                     ?´·Ãã‡& ?¿7@ˇZH21-214002@i# WßÜ¬¿E{zˆ@cùA§  Aü∏>ı¬è?Ùz·  —   ,          Ô   7,9                [HSS2021] 214002   T17-1160                                                                        @ÿﬂt©†øÁ˛˙t8Êf  -wˇˇYdˇÚ @œÑÅ‡?P ›@4\(ı¬è\                                                                                    90        @Ç¿                     ?¨´J÷Ü~ ?ï¨ﬂﬁ‹íH21-214478@i#ıÏÄ«;¿EÑ#Ãç„A£ÎÖAûQÏ?ÎÖ@QÏ  9             3   7,9                [HSS2021] 214478   T17-1165                                                                        @
-ùrìøË	ë+XoˇˇÌnˇˇ^≠ˇı @34¬P ¡@4GÆz·H                                                                                    31        @Ç¿                     ?Ø§ı(N, ?≈P*˚H21-215088@i$-b8⁄<¿Eòkz¢]çA†·HAõ¬è?è\@QÏ          à     ã   4,7                [HSS2021] 215088   T17-1171                                                                        @H5Yº¢øËL…÷Tˇˇ_∏ˇˇfÙ ˇ˜@ Íâv5ÁCP ä@3û∏QÎÖ                                                                                    14        @Ç¿                     ?≥vWzn] ?œ∫ƒtiH21-217458@i$˙ÎƒŸ¿EçÈçÕ≥}A©ÖA£
-=?+Ö@Fff  ù   7          ù   7                   [HSS2021] 217458   !T17-1190                                                                        @,¯·⁄^øËía5JPˇˇ™ˇˇu∂ 	ˇ˜@y´m ¥[P ù@4îz·GÆ                                                                                    34        @Ç¿                     ?ØzÏÀ^ ?ΩÆµWîØH21-218050@i%2LÉfQ¿E™‰éäqﬁAò{Aë
-=?@  @AÎÖ          m     k    4,6,7,9,10         [HSS2021] 218050   $T17-1197                                                                        @kû$løË3∑Ç?ìˇ˛‹LˇˇLˇ˘ ?ˇ« Ö±ÖIP @2Tz·GÆ    Beasley                                                                         15        @Ç¿                     ?µGäkÇ∞ ?¥Àˆ?∞ÙH21-218585@i%bwƒ\º¿E¶ïÈ·∞äAîQÏAå(ˆ?aGÆ@Bè\          ›     ÷    2,4,6,7,9,10       [HSS2021] 218585   %T17-1202                                                                        @†‚5¶øË/!E¨“ˇ˛˚0ˇˇÇ{ 	 @ ZS2¨˚P Å@2QÎÖ∏R    Beasley                                                                         15        @Ç¿                     ?¥•˚Nw ?µè^\Ä‘TH21-218589@i%c4Çæå¿E ◊6&-Aöz·AìÎÖ?.{@z·          ›     €   4,7                [HSS2021] 218589   &T17-1203                                                                        @¢›á∑øËWü“ë8|ˇ˝ıKˇˇàƒˇ¸ˇ˚?˝Oa∂‘P t@30£◊
-=q                                                                                    47        @Ç¿                     ?ªñçSBÕ ?√„u€ûH21-219354@i%ß2ﬂP]¿Enäqﬁi≠AüÖAöè\>˙·H@QÏ  m             p   9,9                [HSS2021] 219354   *T17-1213                                                                        @Ì"?µÂøÁáÕ
-´ô  äkˇˇ}’  ˇÛ@˜<»ÛP ¯@3ffffff                                                                                    57        @Ç¿                     ?†ê¯b ?≈ÇºÌM[KH22-399   @i%––gå ¿E|PHAü∏Aö{?   @33  ˙          ¸   8                  [PFF2004] gc 017   ,T17-1218                                                                        @≈⁄∑øÁˇÈ,pY∏  (àˇˇÉÊˇ˙ˇÔ@çäfY—P ‹@3≥33333                                                                                    32        @Ç¿                     ?•≈pkl ?®Y›Z§m˙H21-222849@i&›/üæ¿Eô˛⁄fÑAñè\Aë
-=?ÃÕ@\)          i     o   
-2,4,5,7,9,9        [HSS2021] 222849   9T17-1264                                                                        @Hî”øË!3Z≈∂ˇˇUÙˇˇüˇ˚ˇ˚@ ÃLﬂ¨£bP Ü@2Yôôôôö    Beasley                                                                         14        @Ç¿                     ?≠πè?∆ ?ºˇcâ$$H22-411   @i'Ckèõ¿EãÊˇÎA£◊
-Aú·H?:·H@S33          é     ∏   7,9                [WHB2007] GC0075   ;T17-1285                                                                        @∫zX·ÎøËQÂ∑∂ˇˇ∫Çˇˇ§¬ˇ˛ @úÌ0∂P †@3ÃÃÃÃÃÕ                                                                                    34        @Ç¿                     ?•™	4∂ú ?≈ú=*·"‘H21-224431@i'm	÷∂¿E¨j¸ŒA°ôöAõp§?#◊
-@ÎÖ  &             %   4,7,9              [HSS2021] 224431   AT17-1297                                                                        @Ë˝JaøË5=,∑◊—ˇ˛’%ˇˇ≠⁄ˇ˝ ?˝3˘aÄMòP u@3∫·GÆ{                                                                                    47        @Ç¿                     ?±'Áë ?≈‹9Êπ(H22-415   @i'™˜èÓˆ¿E~±pOÙ4Aò·HAìÆ?∏@ı√          ÷     ‰   
-3,4,5,7,8          [HGH92] G 369      CT17-1314                                                                        @-ûYHÄøËëZ7f’  öˇˇ™…ˇ˚ @	Ûî1zÃOP –@2Û33333                                                                                    29        @Ç¿                     ?ùa†&– ?ì˙Ù#ÓùH21-228034@i(πÀhHø¿EùıY≥–}Aöè\Aî£◊?(ˆ@p§  ì     •     ü   4,7,9,9            [HSS2021] 228034   OT17-1393                                                                        @\X§;æøË%~[J‚ˇˇ:±ˇˇ∆Kˇ˚ ?˛≈Õ’
-àP z@35¬è\(ˆ                                                                                    15        @Ç¿                     ?ß]∂‹•– ?π±‘NâsH22-422   @i)^â"S¿Er<»ﬁ*√AëÆAãp§?(ı√@<ÃÕ          À     ©   7,9                [WHB2007] GC0138   TT17-1430                                                                        @ oÇøÁÙ©3Ωé¯  rˇˇÀˇ˙ˇˇ@C—ºr‚P@1´Ö∏QÏ    Beasley                                                                         27        @Ç¿                     ?w}∑Û@ ?∆!,âê≠H21-230749@i)®mqÛb¿Eû ÓçıAùÆAóôö?!GÆ@    „     ﬁ     ‚   	4,7,9              [HSS2021] 230749   UT17-1449                                                                        @g=äÓ∞øË%Ø˙Æ“ˇˇ:ˇˇŸ£ˇı ?˘÷Ov_ŸP i@3°GÆz·                                                                                    44        @Ç¿                     ?£«”y-Ó ?«∞ÄŸH21-232153@i*+ˇC¿Elé6èFAñı√AëÎÖ?è\@QÏ                  4,5,7,9            [HSS2021] 232153   YT17-1486                                                                        @¯Åb•høÁÓPw{©å  ö—ˇˇ€≤ ˇˇ@πˇ∫˘fP@2aGÆz·    Beasley                                                                         46        @Ç¿                     øtÍÕÅ` ?∆‘û¨W≤ÚH21-234049@i*◊ù
-gb¿E≥,•zxlA£p§AúÃÕ?5¬è@&ff      6          ∑   37                  [HSS2021] 234049   ^T17-1531                                                                        @πU{KøË=0õ‡ˇ˛£◊ˇˇı‹   ?˘ﬁ≤g∆πP g@4E∏QÎÖ                                                                                    44        @Ç¿                     ?ßEXÒ˙ ?µCÎ #ÀÉH22-431   @i,√7!’¿Eô;:h±öAó◊
-Aëp§?.{@;Ö          k     Ñ    4,5,6,7,9,10       [VHH81] 15         hT17-1596                                                                        @ º˚vøË 5ú∫êfˇˇ^'  
-zˇı ?˜iJ±‘˘¬P ^@2nz·GÆ    Beasley                                                                         54        @Ç¿                     ?êøüóÂå ?¥Ç
->›ÍH21-237907@i,;:h±ö¿E©V¿÷ıEAó¬èAëÖ?&ff@	ôö                ¯    4,5,6,7,9,10       [HSS2021] 237907   jT17-1611                                                                        @FT∑|øË23`µŸ"ˇ˛Î.  Íˇ˛ ?¯DdœùP a@2ä=p£◊
-    Beasley                                                                         54        @Ç¿                     ?ú…ÁırÄ ?¥Âmﬂñ;CH21-240331@i-vâ ¿Eõ–|Ñµ›A®{A¢=q?(ˆ@#33  ⁄   3             4,7,9              [HSS2021] 240331   pT17-1666                                                                        @9ˆ‡_øË#®ºøˇˇL6   9  ?ıRhLsõP V@4◊
-=p£◊                                                                                    48        @Ç¿                     ?Ö≥a{Ë ?¿ˆ‡¡ÍÙ:H22-433   @i-Q’Q◊¿EäªÏ™∏¶Aéı√Aâ¬è?Æ¿            Ú     ›   2,4,5,6,7,8        [VHH81] 18         qT17-1683                                                                        @}vÎ øËià«öˇˇ≈÷  "Dˇ˙ ?0j+ˇP A@1ffffff    Beasley                                                                         36        @Ç¿                     øtÇ;»L∞ ?≤@¿R¿ò≈H21-241201@i-i¬;yS¿E≠JM++˛Añ=qAè
-=?GÆ@@            Ö     x   2,4,7,9            [HSS2021] 241201   rT17-1688                                                                        @òáùoøË6ùî™ﬁ`ˇ˛œh  *ˇ˝ ?ˆøŒ∑àóÍP [@2ú(ı¬è\                                                                                    54        @Ç¿                     ?ñﬁ∞∆O‘ ?°âåÿÌætH21-241962@i-Ød9÷¿E`aR*o?A§·HA†  >˙·H@(ˆ     3             "4,7                [HSS2021] 241962   tT17-1713                                                                        @ÂâÜugøÁ‡∑1∂|Ä  Ûp  "€ˇ˜  @é∫≠ÊW∏P7@4!GÆz·                                                                                    1         @Ç¿                     ø•D‚i ?“¨ÈzyïH22-435   @i-…[ˇW¿Eèæ ´ä]Aì◊
-AéQÏ?ÎÖ@QÏ          [     Y   4,5,7,8,9          [VHH81] 19         uT17-1719                                                                        @ F»À0øËù ëñáˇˇ¢  ,ºˇ˙ ?ÚE]¢rÜ/P I@2Tz·GÆ    Beasley                                                                         85        @Ç¿                     ør¶Áàæ@ ?¶v∏ÿŒ7#H22-440   @i.†'RTa¿EtÚœï‘ÈAíz·Aç
-=?\)@
-=          Ô   
-  Ê   2,4,5,7,9,9,9      [VHH81] 20         zT17-1773                                                                        @ Û÷¿=øÁ˜Æ”åßÊ  aV  9÷  @Ù0ÙîëÛPN@2&fffff    Beasley                                                                         25        @Ç¿                     ø†°s¬” ?ô˜|ã'íH21-246010@i/qué"¿EAﬁΩêÁA•33AüÖ?ÎÖ@5∏          %     &   7                  [HSS2021] 246010   T17-1809                                                                        @!|ºúïÿøÁæ°°nl‡ œü  <ˇÒˇ¯@J/Œ˙§vP4@3˝p£◊
-=                                                                                    35        @Ç¿                     ø≥çë÷Ï ?Ω##ñIH21-246191@i/*o?R¸¿E™BÆ—9CAõÆAì33?p£◊@>∏R  z     g     U   4,5,7,9            [HSS2021] 246191   ÄT17-1815                                                                        @!ç‰‡dﬂøË3;¡i§Tˇ˛ÂÈ  M€  	?ÙªÁlãCñP S@2„◊
-=p§                                                                                    48        @Ç¿                     ?zü˙√º ?≥À®èb;H21-247274@i/åi/nÉ¿Ent}Ä^_Aõ33AñQÏ?   @8ı√          ¶     ù   
-5,9                [HSS2021] 247274   ÉT17-1846                                                                        @!˚S∑ŒøÁn±¬Ã  ê  Lˇ˚ˇ¸@»ÎoPK@3Bè\(ı√                                                                                    25        @Ç¿                     ø¶Á∆Ös∞ ?º E:k¸H21-248669@i0ßÌÂ¿Ehç‚¨2#Aú£◊Aòè\>ÃÃÕ@p§                   4,7                [HSS2021] 248669   áT17-1874                                                                        @"ÇL®ÃøÁÈ◊T£Î  ∫R  T˚ˇ˘ @ª∑0ÉUäP=@3áÆz·H                                                                                    1         @Ç¿                     ø´(Ê∞ØX ?∫IªíQäH21-251308@i0ÍÚQ¡î¿EG`,êÇAö·HAñ∏R>«Æ@ÃÕ                  4,7                [HSS2021] 251308   åT17-1932                                                                        @#Ç ∆w9øÁƒ^ WÛÏ ´O  bÚ ˇ@ﬂ…˚a5P<@3QÎÖ∏R                                                                                    1         @Ç¿                     ø∂áø ?¬¬åG⁄ÆlH21-251657@i1»K]Ã¿EnÔ≤™‚óAîÃÕAê·H>«Æ@(ˆ          ∑     æ   2,4,5,6,7,9,9,10   [HSS2021] 251657   çT17-1940                                                                        @#¢Í¬DøÁ˘´†à  çS  kˇı @xéº∆≈LPV@2GÆz·H    Beasley                                                                         56        @Ç¿                     ø¨Ö\‡~™ ?À«öÙ0ê…H22-446   @i1gÙ€ﬂè¿EÇWS£ÏA•◊
-Aü33?5¬è@J=q          ¡     Ω   9                   [HSS2023] 446      èT17-1956                                                                        @$n√ÎRøË§†€  o  uœ  ?√J∫8uíSP 	@4s33333                                                                                    74        @Ç¿                     ø¶µÊv$ ?´`Lz≈≥GH21-253178@i1è∞ÀÊ¿E¢S∏‰∏|AûÃÕAò{?:·H@:·H  Æ     ≠     •   9                  [HSS2021] 253178   ëT17-1961                                                                        @$;
-ßl øË*_9Ra)ˇˇª  ~9ˇˇ  ?Ú†{5P D@3°GÆz·                                                                                    36        @Ç¿                     øí≠
-Í”ÿ ?Ω¯tœÿ\⁄H21-254668@i2	,œk„¿EgpÕ»uOAîffAé(ˆ?+Ö@]p§          k     r   2,4,5,7,9          [HSS2021] 254668   îT17-1973                                                                        @$¬e∏:søÁËôg>©ä  √@  ~ıˇÒˇ˘@I‚6¡]-PS@2
-=p£◊
-    Beasley                                                                         25        @Ç¿                     ø±¬Ÿ+7I ?¡"@
-aH21-257373@i2––gå ¿E⁄xl"h
-Aû  Aò·H?#◊
-¿            }     |   4,7                [HSS2021] 257373   óT17-1998                                                                        @%°q)Ω’øËiªÄkˇ˝à’  ¢Ôˇ˚ ?Ù›ù4XÕ!P T@3z·GÆ{                                                                                    48        @Ç¿                     ?ìe2;‡‰ ?±[St¿˙H21-257498@i2Ÿ@xñ¿Ej£S&A®è\A•
-=>Æ{@◊
-  “   2          Ω   9                  [HSS2021] 257498   òT17-2000                                                                        @%©’wˆ™øÁÏ+o»ò  ¨€  êNˇÓˇ˛@≠Ø—ÉPW@4≈∏QÎÖ                                                                                    56        @Ç¿                     ø≤≤q∂åº ?”íƒR»8H21-257878@i2Ú<»ﬁ+¿Eìì›óˆ+A¢ÃÕAú  ?Yôö¿            ø     √   5                  [HSS2021] 257878   ôT17-2004                                                                        @%∆T 	øËÊ;áˇˇâÉ  ò ˇÔ?‰·¶Eb·P *@3®ı¬è\)                                                                                    84        @Ç¿                     ø§„ﬁ˛æÏ ?…ü]<ÍEÄH21-266926@i5ÜÉ<`¿EòZƒq¥xA†  Aô\)?5¬è@%¬è          7     %   	5,9                [HSS2021] 266926   °T17-2073                                                                        @(®1L¿™øË<íπ	ˇˇhÄ  ŒÁˇ˝ ?”Ìïö0òNP @3¬è\(ı√                                                                                    43        @Ç¿                     ø¨ÛH¸M< ?¥^§S‡;HH21-268314@i5È¢∆i¿E®ËS;wA¢=qAúÃÕ?ÎÖ@ÎÖ  H   "          L   9                  [HSS2021] 268314   £T17-2086                                                                        @)¬ﬁ˘øË1∏˙‡€ ˇ˛ÚQ  Ÿÿˇ˙ˇˇ?Óa“èhæP <@4=p£◊
-=                                                                                    55        @Ç¿                     øß{±ˇ”j ?∞EÇ;◊∂qH21-273606@i7q¥xB1¿E´nóçPAùÖAóÖ?!GÆ@ı√  k             i   9                  [HSS2021] 273606   ßT17-2114                                                                        @*Õ9∆°ûøË4"àMÆ©ˇ˛„X  ˙&ˇÙ ?ÎÉÏâ*∂çP 7@3E∏QÎÖ                                                                                    55        @Ç¿                     ø¨Ñ–üsÄ ?¡Í9-∆µ H21-277144@i8tíyË¿E:4ÎönAó
-=Aê∏R?.{@8ı√          ˝         4,7                [HSS2021] 277144   ™T17-2133                                                                        @+Ì◊¨¡∞øÁ∂sÅ;˝ Õ *ˇÛˇ˜@ñh<){˙PI@2ëÎÖ∏R    Beasley                                                                         53        @Ç¿                     ø√¿C Í( ?∞JÄÖéY~H21-284064@i:e”ôo®¿E?MjOAöı√Añz·>·GÆ@33          ı     ˚   12                 [HSS2021] 284064   ´T17-2173                                                                        @.º‹ïßøÁª¬ˆ÷œ Ë¢ *˝ 	ˇ˝@˝8SK◊PO@3@                                                                                         25        @Ç¿                     ø≈&ã`] ?≥¬ÇMDêH21-311153@iBv5ÁBö¿EF÷ÀSP	AùGÆAò=q?Æ@	ôö          ß     ®   4,7                [HSS2021] 311153   ¨T17-2317                                                                        @7MõÇ∞øÁƒ-À÷Î ∂  ◊‚  @,›P®è Pa@3Ä                                                                                         58        @Ç¿                     øÃF¨F5 ?®$Aÿvö                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  
