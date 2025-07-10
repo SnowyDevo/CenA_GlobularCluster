@@ -29,34 +29,44 @@ class Velocity:
     def __init__(self, data, header, variance, window) -> None:
         crval = header["CRVAL1"]
         cdelt = header["CDELT1"]
+        naxis = header["NAXIS1"]
         crpix = header.get("CRPIX1", 1.0)  # default to 1 if missing
 
         f = np.array(data)
-        w = np.array(crval + (np.arange(len(f)) - (crpix - 1)) * cdelt)
-
+        var = np.array(variance)
+        w = np.sort(crval + (np.arange(naxis) - (crpix - 1)) * cdelt)
         if window == None:
+            fnans = np.isnan(f)
+            x = np.arange(len(f))
+            f[fnans] = np.interp(x[fnans], x[~fnans], f[~fnans])
+
+            vnans = np.isnan(variance)
+            var[vnans] = 0.0
+
+            self.var = var
             self.f = f
             self.w = w
         else:
             nans = np.isnan(f)
             x = np.arange(len(f))
             f[nans] = np.interp(x[nans], x[~nans], f[~nans])
+
+            vnans = np.isnan(variance)
+            var[vnans] = 0.0
+
             minimum, maximum = window
             min = np.abs(w - (minimum)).argmin()
             max = np.abs(w - (maximum)).argmin()
             f_trim = f[min:max]
             w_trim = w[min:max]
+            var_trim = var[min:max]
+            self.var = var_trim
             self.f = f_trim
             self.w = w_trim
 
         ln_f, ln_w, velscale = util.log_rebin(self.w, self.f)
         ln_f = ln_f / np.median(ln_f)
-        resample = FluxConservingResampler()
-        input_spectrum = Spectrum(
-            flux=f * u.mJy, spectral_axis=w * u.AA  # type: ignore
-        )
-        variance = np.array(variance) * u.Angstrom  # type: ignore
-        noise = resample(input_spectrum, variance)
+        noise, _, _ = util.log_rebin(self.w, self.var)
         self.ln_flux = ln_f
         self.ln_lam1 = ln_w
         self.velscale = velscale

@@ -39,7 +39,7 @@ def plot_single(field, fibre, redshift, fwhm, window, sps_name, start, bounds=No
     data = hdu[0].data[fibre - 1]  # type: ignore
     header = hdu[0].header  # type: ignore
     variance = hdu[1].data[fibre - 1]  # type: ignore
-    vget = ad.Velocity(data, header, variance, window)
+    vget = ad.Velocity(data, header, variance, window, fibre)
     pp = vget.pp(sps_name, fwhm, redshift, start=start, bounds=bounds)
 
     pp.plot()
