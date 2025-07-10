@@ -43,7 +43,7 @@ class Velocity:
             vnans = np.isnan(variance)
             var[vnans] = 0.0
 
-            self.var = var
+            self.var = np.sqrt(var)
             self.f = f
             self.w = w
         else:
@@ -60,7 +60,7 @@ class Velocity:
             f_trim = f[min:max]
             w_trim = w[min:max]
             var_trim = var[min:max]
-            self.var = var_trim
+            self.var = np.sqrt(var_trim)
             self.f = f_trim
             self.w = w_trim
 
