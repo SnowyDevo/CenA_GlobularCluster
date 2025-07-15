@@ -2,7 +2,7 @@ import os
 import sys
 from pathlib import Path
 
-import matplotlib
+import matplotlib as mpl
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -13,7 +13,7 @@ sys.path.insert(0, "ppxfanalyze")
 
 from ppxfanalyze import analyze as ad
 
-matplotlib.use("QtAgg")
+mpl.use("QtAgg")
 
 ppxf_dir = Path(util.__file__).parent
 
@@ -42,7 +42,7 @@ def plot_single(field, fibre, redshift, fwhm, window, sps_name, start, bounds=No
     pp = vget.pp(sps_name, fwhm, redshift, start=start, bounds=bounds)
 
     pp.plot()
-    plt.title(f"pPXF Fit With {sps_name} SPS Templates")
+    plt.title(f"pPXF Fit With {sps_name} SPS Templates (SNR: {vget.snr})")
     plt.show()
 
 
@@ -101,7 +101,7 @@ def main():
     )
 
     csvdirectory = save_directory / "CSV"
-    os.makedirs(csvdirectory, exist_ok=True)
+    csvdirectory.mkdir(parents=True, exist_ok=True)
     csvfile = str(csvdirectory / "data.txt")
     df.to_csv(csvfile)
 

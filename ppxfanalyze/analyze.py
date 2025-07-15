@@ -5,18 +5,18 @@ from time import perf_counter as clock
 from urllib import request
 
 import astropy.units as u
-import matplotlib
+import matplotlib as mpl
 import matplotlib.pyplot as plt
 import numpy as np
 import ppxf.ppxf_util as util
 import ppxf.sps_util as lib
 from astropy.io import fits
 from ppxf.ppxf import ppxf
-from specutils import Spectrum1D
+from specutils import Spectrum
 from specutils.manipulation import FluxConservingResampler
 from tqdm import tqdm
 
-matplotlib.use("QtAgg")
+mpl.use("QtAgg")
 
 save_directory = Path("Fits_Processing")
 
@@ -26,17 +26,32 @@ num_cores = os.cpu_count()
 
 
 class SNRResample:
-    def __init__(self, input, wavelength) -> None:
+    def __init__(self, input: np.ndarray, wavelength: np.ndarray) -> None:
         self.input = input
         self.lam = wavelength
-        self.spec = Spectrum1D(
+        self.spec = Spectrum(
             flux=self.input * u.count,  # type:ignore
             spectral_axis=self.lam * u.AA,  # type:ignore
         )
 
+    def resample(self, binwidth):
+        num_bins = int(len(self.input) // binwidth)
+        trimmed_lam = (
+            np.linspace(self.lam.min(), self.lam.max(), num_bins) * u.AA  # type: ignore
+        )  # type:ignore
+        resampler = FluxConservingResampler()
+        rebinned = resampler(self.spec, trimmed_lam)
+
+        input_resamp = rebinned.flux.value
+        lam_resamp = rebinned.spectral_axis.value
+
+        return input_resamp, lam_resamp
+
 
 class Velocity:
     def __init__(self, data, header, variance, window) -> None:
+
+        epsilon = 1e-8  # small positive floor to avoid zeroes
         crval = header["CRVAL1"]
         cdelt = header["CDELT1"]
         naxis = header["NAXIS1"]
@@ -45,40 +60,39 @@ class Velocity:
         f = np.array(data)
         var = np.array(variance)
         w = np.sort(crval + (np.arange(naxis) - (crpix - 1)) * cdelt)
+
+        fnans = np.isnan(f)
+        x = np.arange(len(f))
+        f[fnans] = np.interp(x[fnans], x[~fnans], f[~fnans])
+        fzeroes = f == 0.0
+        f[fzeroes] = epsilon
+
+        vnans = np.isnan(variance)
+        var[vnans] = epsilon
+
         if window is None:
-            fnans = np.isnan(f)
-            x = np.arange(len(f))
-            f[fnans] = np.interp(x[fnans], x[~fnans], f[~fnans])
-
-            vnans = np.isnan(variance)
-            var[vnans] = 0.00001
-
-            self.var = np.sqrt(var)
+            # export self variables
+            self.var = var
+            self.std = np.sqrt(var)
             self.f = f
             self.w = w
         else:
-            nans = np.isnan(f)
-            x = np.arange(len(f))
-            f[nans] = np.interp(x[nans], x[~nans], f[~nans])
-
-            vnans = np.isnan(variance)
-            var[vnans] = 0.00001
-
+            # trimming the spectra to a specified window
             minimum, maximum = window
             min = np.abs(w - (minimum)).argmin()
             max = np.abs(w - (maximum)).argmin()
             f_trim = f[min:max]
             w_trim = w[min:max]
             var_trim = var[min:max]
-            self.var = np.sqrt(var_trim)
+            # export again
+            self.var = var_trim
+            self.std = np.sqrt(var_trim)
             self.f = f_trim
             self.w = w_trim
 
         ln_f, ln_w, velscale = util.log_rebin(self.w, self.f)
         ln_f = ln_f / np.median(ln_f)
-        noise, _, _ = util.log_rebin(self.w, self.var)
-        epsilon = 1e-8  # small positive floor to avoid zeroes
-        # median f/median noise
+        noise, _, _ = util.log_rebin(self.w, self.std)
         noise = np.nan_to_num(noise, nan=epsilon, posinf=epsilon, neginf=epsilon)
         noise = np.abs(noise)
         noise = np.clip(noise, epsilon, np.inf)
@@ -86,6 +100,42 @@ class Velocity:
         self.ln_lam1 = ln_w
         self.velscale = velscale
         self.noise = noise
+        self.snr = np.median(self.f / self.std)
+
+    def resample(self, binwidth):
+        # flux resample
+        epsilon = 1e-8
+        fluxresampler = SNRResample(self.f, self.w)
+        f, w = fluxresampler.resample(binwidth)
+        # variance resample
+        varresampler = SNRResample(self.var, self.w)
+        var, w = varresampler.resample(binwidth)
+
+        fnans = np.isnan(f)
+        x = np.arange(len(f))
+        f[fnans] = np.interp(x[fnans], x[~fnans], f[~fnans])
+        fzeroes = f == 0.0
+        f[fzeroes] = epsilon
+
+        varnans = np.isnan(var)
+        var[varnans] = epsilon
+
+        self.f = f
+        self.var = var
+        self.std = np.sqrt(var)
+        self.w = w
+
+        ln_f, ln_w, velscale = util.log_rebin(self.w, self.f)
+        ln_f = ln_f / np.median(ln_f)
+        noise, _, _ = util.log_rebin(self.w, self.std)
+        noise = np.nan_to_num(noise, nan=epsilon, posinf=epsilon, neginf=epsilon)
+        noise = np.abs(noise)
+        noise = np.clip(noise, epsilon, np.inf)
+        self.ln_flux = ln_f
+        self.ln_lam1 = ln_w
+        self.velscale = velscale
+        self.noise = noise
+        self.snr = np.median(self.f / self.std)
 
     def pp(
         self,
@@ -139,7 +189,7 @@ class Velocity:
 
             print("Formal errors:")
             print("     dV    dsigma")
-            print("".join("%8.2g" % f for f in errors))
+            print("".join(f"{f:8.2g}" for f in errors))
             prec = 1 - np.floor(np.log10(redshift_err))
             if prec <= 1000:
                 prec = int(prec)  # two digits of uncertainty
@@ -166,6 +216,7 @@ def _velcompare_multi(args):
         literature_rv,
         mag,
         gpactive,
+        snr_target,
     ) = args
 
     hdu = fits.open(field)
@@ -174,13 +225,18 @@ def _velcompare_multi(args):
     variance = hdu[1].data[fibrenum - 1]  # type:ignore
     vget = Velocity(data, header, variance, window)
     magnitude = hdu[2].data[fibrenum - 1][10]  # type: ignore
-
+    snr_old = vget.snr
+    if snr_old < snr_target:
+        rebin_width = (snr_target / snr_old) ** 2
+        # i just remember this from observational astrophysics
+        vget.resample(rebin_width)
+        snr = vget.snr
+        print(rebin_width, snr_old, snr)
     if not np.all(vget.f == 0.0) and magnitude < mag:
         pp = vget.pp(sps_name, fwhm, redshift, start, fixed, bounds, gpactive=gpactive)
-        results = pp, magnitude, literature_rv
-        return results
-    else:
-        return None
+        snr = vget.snr
+        return pp, snr, magnitude, literature_rv
+    return None
 
 
 def _getvel_multi(args):
@@ -196,6 +252,7 @@ def _getvel_multi(args):
         bounds,
         mag,
         gpactive,
+        snr_target,
     ) = args
 
     hdu = fits.open(field)
@@ -206,12 +263,16 @@ def _getvel_multi(args):
     magnitude = hdu[2].data[fibrenum - 1][10]  # type:ignore
     ra = hdu[2].data[fibrenum - 1][1]  # type:ignore
     dec = hdu[2].data[fibrenum - 1][2]  # type:ignore
+    if vget.snr < snr_target:
+        rebin_width = (snr_target / vget.snr) ** 2
+        # i just remember this from observational astrophysics
+        vget.resample(rebin_width)
+
     if np.all(vget.f == 0.0) and magnitude < mag:
         pp = vget.pp(sps_name, fwhm, redshift, start, fixed, bounds, gpactive=gpactive)
-        results = ra, dec, pp, magnitude
-        return results
-    else:
-        return None
+        snr = vget.snr
+        return ra, dec, pp, snr, magnitude
+    return None
 
 
 class Compare:
@@ -237,9 +298,8 @@ class Compare:
                 radial_velocity = datac[rvidx][7]
                 if debug:
                     fibre_numberdebug = datac_map[row[0]][1]
-                    print(
-                        f"DEBUG: {radial_velocity} RV : {row[0]}\n       {fibre_numberdebug} {fibrenum}"
-                    )
+                    print(f"DEBUG: {radial_velocity} RV : {row[0]}")
+                    print(f"       {fibre_numberdebug} {fibrenum}")
                 if radial_velocity <= 2000:
                     data.append([fibrenum, radial_velocity])
         return _CompareResult(data, fielddata=fielddata)
@@ -274,12 +334,14 @@ class _CompareResult:
         # debug=False,
         gpactive=True,
         # saveppxf=False,
+        snr_target=20.0,
     ):
         tasks = []
         mags = []
         x = []
         y = []
         rv = []
+        snr_list = []
         for field, _, fibre_data in self.data:
             for fibrenum in fibre_data:
                 args = (
@@ -294,6 +356,7 @@ class _CompareResult:
                     bounds,
                     mag,
                     gpactive,
+                    snr_target,
                 )
                 tasks.append(args)
         with Pool(processes=num_cores) as pool:
@@ -304,7 +367,7 @@ class _CompareResult:
             )
             for processes_result in results:
                 if processes_result is not None:
-                    ra, dec, pp, magnitude = processes_result
+                    ra, dec, pp, snr, magnitude = processes_result
                     ppxf_rv = pp.sol[0]
                     # sigma = pp.sol[1]
                     # lam = pp.lam
@@ -315,7 +378,7 @@ class _CompareResult:
                     y.append(dec)
                     rv.append(ppxf_rv)
                     mags.append(magnitude)
-
+                    snr_list.append(snr)
             plt.figure()
             scatter = plt.scatter(x, y, c=rv, cmap="coolwarm")
             cb = plt.colorbar(scatter)
@@ -340,6 +403,7 @@ class _CompareResult:
         saveppxf=False,
         show=True,
         snr_colormap=False,
+        snr_target=20.0,
     ):
         y = []
         x = []
@@ -363,6 +427,7 @@ class _CompareResult:
                 literature_rv,
                 mag,
                 gpactive,
+                snr_target,
             )
             for fibrenum, literature_rv in self.data
         ]
@@ -375,20 +440,19 @@ class _CompareResult:
             )
             for xymag in results:
                 if xymag is not None:
-                    pp, magnitude, data_rv = xymag
+                    pp, snrval, magnitude, data_rv = xymag
                     # get pp data
                     ppxf_rv = pp.sol[0]
                     lam = pp.lam
                     gal = pp.galaxy
                     fit = pp.bestfit
                     error = pp.error[0]
-                    noise = pp.noise
-                    # append into arrays
 
+                    # append into arrays
                     y.append(ppxf_rv - data_rv)
                     x.append(data_rv)
                     mags.append(magnitude)
-                    snr.append(np.median(gal) / np.median(noise))
+                    snr.append(snrval)
                     fits.append((lam, gal, fit))
                     yerr.append(error)
                     pplist.append(pp)
@@ -404,8 +468,8 @@ class _CompareResult:
             plt.show()
 
         if saveppxf:
-            directory = "Fits_Processing/pPXF_results"
-            os.makedirs(directory, exist_ok=True)
+            directory = Path("Fits_Processing/pPXF_results")
+            directory.mkdir(parents=True, exist_ok=True)
             for i, pp in enumerate(pplist):
                 pp.plot()
                 plt.title(f"pPXF of data with RV = {pp.sol[0]}")
