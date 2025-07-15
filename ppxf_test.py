@@ -8,7 +8,6 @@ import numpy as np
 import pandas as pd
 import ppxf.ppxf_util as util
 from astropy.io import fits
-from natsort import natsorted
 
 sys.path.insert(0, "ppxfanalyze")
 
@@ -51,7 +50,7 @@ def main():
     fwhm = 0.5
     redshift = 0.00183
     window = [4000, 5300]
-    bounds = [[-200, 1000], [1, 1000]]
+    bounds = [[-1000, 10000], [1, 15]]
     max_magnitude = 100
     c = 299792.458
     vel = c * np.log(1 + redshift)  # eq.(8) of Cappellari (2017)
@@ -62,12 +61,12 @@ def main():
     # fibre = 362
     # plot_single(field, fibre, redshift, fwhm, window, sps_name, start, bounds=bounds)
 
-    matchdata = "Literature_Data/hughesmatches.fits"
+    matchdata = "Literature_Data/beasely2008_matches_redo.fits"
+    # matchdata = "Literature_Data/hughesmatches.fits"
     compare = ad.Compare(field_list, 1, save_directory)
-    data = compare.compare_data(matchdata)
+    compareddata = compare.compare_data(matchdata)
 
-    x, y, yerr, mags, _ = compare.velcompare(
-        data,
+    x, y, yerr, mags, _ = compareddata.velcompare(
         sps_name,
         fwhm,
         window,
@@ -75,11 +74,23 @@ def main():
         start,
         bounds=bounds,
         mag=max_magnitude,
-        debug=True,
+        # debug=True,
         gpactive=True,
         saveppxf=True,
+        snr_colormap=True,
     )
 
+    # fulldata = compare.full_data()
+    # fulldata.getvel(
+    #     sps_name,
+    #     fwhm,
+    #     window,
+    #     redshift,
+    #     start,
+    #     bounds=bounds,
+    #     mag=max_magnitude,
+    #     gpactive=True,
+    # )
     df = pd.DataFrame(
         {
             "RV B08": x,
@@ -91,7 +102,7 @@ def main():
 
     csvdirectory = save_directory / "CSV"
     os.makedirs(csvdirectory, exist_ok=True)
-    csvfile = str(csvdirectory / "data.csv")
+    csvfile = str(csvdirectory / "data.txt")
     df.to_csv(csvfile)
 
 

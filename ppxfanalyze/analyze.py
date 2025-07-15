@@ -12,7 +12,7 @@ import ppxf.ppxf_util as util
 import ppxf.sps_util as lib
 from astropy.io import fits
 from ppxf.ppxf import ppxf
-from specutils import Spectrum
+from specutils import Spectrum1D
 from specutils.manipulation import FluxConservingResampler
 from tqdm import tqdm
 
@@ -25,6 +25,16 @@ ppxf_dir = Path(util.__file__).parent
 num_cores = os.cpu_count()
 
 
+class SNRResample:
+    def __init__(self, input, wavelength) -> None:
+        self.input = input
+        self.lam = wavelength
+        self.spec = Spectrum1D(
+            flux=self.input * u.count,  # type:ignore
+            spectral_axis=self.lam * u.AA,  # type:ignore
+        )
+
+
 class Velocity:
     def __init__(self, data, header, variance, window) -> None:
         crval = header["CRVAL1"]
@@ -35,13 +45,13 @@ class Velocity:
         f = np.array(data)
         var = np.array(variance)
         w = np.sort(crval + (np.arange(naxis) - (crpix - 1)) * cdelt)
-        if window == None:
+        if window is None:
             fnans = np.isnan(f)
             x = np.arange(len(f))
             f[fnans] = np.interp(x[fnans], x[~fnans], f[~fnans])
 
             vnans = np.isnan(variance)
-            var[vnans] = 0.0
+            var[vnans] = 0.00001
 
             self.var = np.sqrt(var)
             self.f = f
@@ -52,7 +62,7 @@ class Velocity:
             f[nans] = np.interp(x[nans], x[~nans], f[~nans])
 
             vnans = np.isnan(variance)
-            var[vnans] = 0.0
+            var[vnans] = 0.00001
 
             minimum, maximum = window
             min = np.abs(w - (minimum)).argmin()
@@ -67,6 +77,11 @@ class Velocity:
         ln_f, ln_w, velscale = util.log_rebin(self.w, self.f)
         ln_f = ln_f / np.median(ln_f)
         noise, _, _ = util.log_rebin(self.w, self.var)
+        epsilon = 1e-8  # small positive floor to avoid zeroes
+        # median f/median noise
+        noise = np.nan_to_num(noise, nan=epsilon, posinf=epsilon, neginf=epsilon)
+        noise = np.abs(noise)
+        noise = np.clip(noise, epsilon, np.inf)
         self.ln_flux = ln_f
         self.ln_lam1 = ln_w
         self.velscale = velscale
@@ -133,7 +148,7 @@ class Velocity:
                     f"+/- {redshift_err:#.{prec}f}"
                 )
             else:
-                print(f"Not Applicable")
+                print("Not Applicable")
         return pp
 
 
@@ -160,9 +175,40 @@ def _velcompare_multi(args):
     vget = Velocity(data, header, variance, window)
     magnitude = hdu[2].data[fibrenum - 1][10]  # type: ignore
 
-    if np.all(vget.f == 0.0) == False and magnitude < mag:
+    if not np.all(vget.f == 0.0) and magnitude < mag:
         pp = vget.pp(sps_name, fwhm, redshift, start, fixed, bounds, gpactive=gpactive)
-        results = pp, literature_rv, magnitude
+        results = pp, magnitude, literature_rv
+        return results
+    else:
+        return None
+
+
+def _getvel_multi(args):
+    (
+        field,
+        fibrenum,
+        window,
+        sps_name,
+        fwhm,
+        redshift,
+        start,
+        fixed,
+        bounds,
+        mag,
+        gpactive,
+    ) = args
+
+    hdu = fits.open(field)
+    data = hdu[0].data[fibrenum - 1]  # type:ignore
+    header = hdu[0].header  # type:ignore
+    variance = hdu[1].data[fibrenum - 1]  # type:ignore
+    vget = Velocity(data, header, variance, window)
+    magnitude = hdu[2].data[fibrenum - 1][10]  # type:ignore
+    ra = hdu[2].data[fibrenum - 1][1]  # type:ignore
+    dec = hdu[2].data[fibrenum - 1][2]  # type:ignore
+    if np.all(vget.f == 0.0) and magnitude < mag:
+        pp = vget.pp(sps_name, fwhm, redshift, start, fixed, bounds, gpactive=gpactive)
+        results = ra, dec, pp, magnitude
         return results
     else:
         return None
@@ -196,11 +242,91 @@ class Compare:
                     )
                 if radial_velocity <= 2000:
                     data.append([fibrenum, radial_velocity])
-        return data
+        return _CompareResult(data, fielddata=fielddata)
+
+    def full_data(self):
+        data = []
+        for fieldnum, field in enumerate(self.fieldlist, start=1):
+            hduf = fits.open(field)
+            dataf = hduf[2].data  # type: ignore
+            data_fibres = []
+            for fibrenum, _ in enumerate(dataf, start=1):
+                data_fibres.append(fibrenum)
+            data.append([field, fieldnum, data_fibres])
+        return _CompareResult(data)
+
+
+class _CompareResult:
+    def __init__(self, data, fielddata=None) -> None:
+        self.data = data
+        self.fielddata = fielddata
+
+    def getvel(
+        self,
+        sps_name,
+        fwhm,
+        window,
+        redshift,
+        start,
+        fixed=[0, 0],
+        bounds=None,
+        mag=20,
+        # debug=False,
+        gpactive=True,
+        # saveppxf=False,
+    ):
+        tasks = []
+        mags = []
+        x = []
+        y = []
+        rv = []
+        for field, _, fibre_data in self.data:
+            for fibrenum in fibre_data:
+                args = (
+                    field,
+                    fibrenum,
+                    window,
+                    sps_name,
+                    fwhm,
+                    redshift,
+                    start,
+                    fixed,
+                    bounds,
+                    mag,
+                    gpactive,
+                )
+                tasks.append(args)
+        with Pool(processes=num_cores) as pool:
+            results = tqdm(
+                pool.imap(_getvel_multi, tasks),
+                total=len(tasks),
+                desc="Finding velocities",
+            )
+            for processes_result in results:
+                if processes_result is not None:
+                    ra, dec, pp, magnitude = processes_result
+                    ppxf_rv = pp.sol[0]
+                    # sigma = pp.sol[1]
+                    # lam = pp.lam
+                    # gal = pp.galaxy
+                    # fit = pp.bestfit
+
+                    x.append(ra)
+                    y.append(dec)
+                    rv.append(ppxf_rv)
+                    mags.append(magnitude)
+
+            plt.figure()
+            scatter = plt.scatter(x, y, c=rv, cmap="coolwarm")
+            cb = plt.colorbar(scatter)
+            cb.set_label("Radial Velocity ('km/s')")
+            plt.xlabel("RA (radians)")
+            plt.ylabel("DEC (radians)")
+            plt.grid()
+            plt.show()
 
     def velcompare(
         self,
-        data,
         sps_name,
         fwhm,
         window,
@@ -212,6 +338,8 @@ class Compare:
         debug=False,
         gpactive=True,
         saveppxf=False,
+        show=True,
+        snr_colormap=False,
     ):
         y = []
         x = []
@@ -219,6 +347,8 @@ class Compare:
         fits = []
         yerr = []
         pplist = []
+        snr = []
+
         tasks = [
             (
                 self.fielddata,
@@ -234,29 +364,33 @@ class Compare:
                 mag,
                 gpactive,
             )
-            for fibrenum, literature_rv in data
+            for fibrenum, literature_rv in self.data
         ]
+
         with Pool(processes=num_cores) as pool:
             results = tqdm(
                 pool.imap(_velcompare_multi, tasks),
                 total=len(tasks),
-                desc="Finding Velocities",
+                desc="Finding velocities",
             )
             for xymag in results:
-                if xymag != None:
-                    pp, data_rv, magnitude = xymag
+                if xymag is not None:
+                    pp, magnitude, data_rv = xymag
                     # get pp data
                     ppxf_rv = pp.sol[0]
                     lam = pp.lam
                     gal = pp.galaxy
                     fit = pp.bestfit
-                    sigma = pp.sol[1]
+                    error = pp.error[0]
+                    noise = pp.noise
                     # append into arrays
+
                     y.append(ppxf_rv - data_rv)
                     x.append(data_rv)
                     mags.append(magnitude)
+                    snr.append(np.median(gal) / np.median(noise))
                     fits.append((lam, gal, fit))
-                    yerr.append(sigma)
+                    yerr.append(error)
                     pplist.append(pp)
         if debug:
             _, ax = plt.subplots(ncols=2, nrows=5)
@@ -264,7 +398,7 @@ class Compare:
             for i, p in enumerate(fits):
                 if i < 10:
                     lam, gal, fit = p
-                    ax[i].plot(lam, gal, "k", label=f"B08: {x[i]}")
+                    ax[i].plot(lam, gal, "k", label=f"Literature: {x[i]}")
                     ax[i].plot(lam, fit, "r", label=f"OURDATA: {(y[i]+x[i]):.0f}")
                     ax[i].set_ylim(-1, 6)
             plt.show()
@@ -278,24 +412,43 @@ class Compare:
                 plt.savefig(f"{directory}/{x[i]:.4g}.png")
                 plt.close()
 
-        plt.figure()
-        plt.errorbar(
-            x,
-            y,
-            yerr,
-            capsize=5,
-            barsabove=False,
-            fmt="none",
-            ecolor="gray",
-            alpha=0.7,
-            zorder=1,
-        )
-        scatter = plt.scatter(x, y, c=mags, cmap="viridis", zorder=2)
-        cb = plt.colorbar(scatter)
-        cb.set_label("Magnitude")  # label for colorbar
-        plt.ylabel(r"$v_{AAO}-v_{B08}$")
-        plt.xlabel(r"$v_{B08}$")
-        plt.title("pPXF Radial Velocity to Beasely2008 Matches")
-        plt.grid()
-        plt.show()
+        if show:
+            plt.figure()
+            plt.errorbar(
+                x,
+                y,
+                yerr,
+                capsize=5,
+                barsabove=False,
+                fmt="none",
+                ecolor="gray",
+                alpha=0.7,
+                zorder=1,
+            )
+            if snr_colormap:
+                scatter = plt.scatter(x, y, c=snr, cmap="viridis", zorder=2)
+                cb = plt.colorbar(scatter)
+                cb.set_label("SNR")
+            else:
+                scatter = plt.scatter(x, y, c=mags, cmap="viridis", zorder=2)
+                cb = plt.colorbar(scatter)
+                cb.set_label("magnitude")  # label for colorbar
+            plt.ylabel(r"$v_{AAO}-v_{lit}$")
+            plt.xlabel(r"$v_{lit}$")
+            plt.show()
         return x, y, yerr, mags, fits
+
+
+# GOALS:
+# column 1 is GCID
+# column 2 is RA
+# column 3 in DEC (not in radians)
+# column 4 in RV by ppxf
+# column 5 is dRV by ppxf
+# column 6 is S/N as median f/ median err
+# look up velocity dispersion for cen A
+# draw up histogram of measured velocities
+
+
+# simbad has 562kms^-1 for CenA limit as 3sigma as GC (round 1)
+# measure proper motion for potential MW stars (query GAIA catalogue)
