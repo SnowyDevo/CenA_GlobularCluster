@@ -25,7 +25,48 @@ ppxf_dir = Path(util.__file__).parent
 num_cores = os.cpu_count()
 
 
+class Error:
+    """
+    Calculates Error using Monte-Carlo simulation
+
+    Parameters
+    -------------
+
+
+    Attributes
+    -------------
+
+    """
+
+    def __init__(self) -> None:
+        pass
+
+
 class SNRResample:
+    """
+    A class for resampling a spectrum using flux-conserving resampling
+
+    This class takes an input flux array and a corresponding wavelength axis.
+    This allows the user to resample the array into a coarser grid using `specutils`
+    FluxConservingResampler.
+
+    Parameters
+    -------------
+        input (np.ndarray): 1D array of input flux array
+        wavelength (np.ndarray): 1D array of corresponding wavelength.
+
+    Attributes
+    -------------
+        input (np.ndarray): Original flux values
+        lam (np.ndarray): Original wavelength array.
+        spec (Spectrum): specutils.Spectrum object used for resampling
+
+    Methods
+    -------------
+        resample(binwidth): Resamples the spectrum into fewer binds and returns new flux
+                            and wavelength arrays.
+    """
+
     def __init__(self, input: np.ndarray, wavelength: np.ndarray) -> None:
         self.input = input
         self.lam = wavelength
@@ -34,14 +75,32 @@ class SNRResample:
             spectral_axis=self.lam * u.AA,  # type:ignore
         )
 
-    def resample(self, binwidth):
+    def resample(self, binwidth: float):
+        """
+        Resample the input spectrum using flux-conserving resampling.
+
+        The number of bins is determined by dividing the input length by the given bin width.
+        A new wavelength grid is generated accordingly, and the spectrum is
+        rebinned to match.
+
+        Parameters
+        -------------
+            binwidth (float): Defines bin spacing.
+
+        Returns
+        -------------
+            tuple[np.ndarray, np.ndarray]: The resampled flux and wavelength arrays.
+        """
+        # Takes the entire length of the array, divides it by bin width
         num_bins = int(len(self.input) // binwidth)
         trimmed_lam = (
             np.linspace(self.lam.min(), self.lam.max(), num_bins) * u.AA  # type: ignore
-        )  # type:ignore
-        resampler = FluxConservingResampler()
+        )  # Trims the input wavelength to the new bin (will have smaller array entries)
+        resampler = FluxConservingResampler()  # Object for resampling
+        # Resamples bin
         rebinned = resampler(self.spec, trimmed_lam)
 
+        # Gets the values of each resampled 1D arrays.
         input_resamp = rebinned.flux.value
         lam_resamp = rebinned.spectral_axis.value
 
@@ -49,7 +108,39 @@ class SNRResample:
 
 
 class Velocity:
-    def __init__(self, data, header, variance, window) -> None:
+    """
+    A class for processing and fitting 1D spectra to determine stellar kinematics using pPXF.
+
+    This class handles NaN masking, optional wavelength trimming, variance treatment,
+    flux-conserving resampling, log-rebinning, SNR calculation, and velocity fitting
+    via pPXF using an SPS model grid.
+
+    Attributes
+    -------------
+        f (np.ndarray): Processed flux array (possibly trimmed and resampled).
+        var (np.ndarray): Variance array corresponding to `f`.
+        std (np.ndarray): Standard deviation (sqrt(var)).
+        w (np.ndarray): Wavelength array corresponding to `f`.
+        ln_flux (np.ndarray): Log-rebinned, normalized flux array.
+        ln_lam1 (np.ndarray): Log wavelength grid.
+        velscale (float): Constant velocity scale (km/s per pixel) after log-rebinning.
+        noise (np.ndarray): Normalized noise vector for use in pPXF.
+        snr (float): Median signal-to-noise ratio of the spectrum.
+
+    Parameters
+    -------------
+        data (array-like): 1D flux array from the spectrum.
+        header (dict-like): FITS header containing CRVAL1, CDELT1, NAXIS1, and optionally CRPIX1.
+        variance (array-like): 1D variance array matching the flux.
+        window (tuple or None): Optional (min_wavelength, max_wavelength) to crop spectrum.
+
+    Methods
+    -------------
+        resample(binwidth): Downsamples the flux and variance arrays using flux-conserving resampling.
+        pp(...): Runs the pPXF fit on the preprocessed spectrum and returns the fit result object.
+    """
+
+    def __init__(self, data, header, variance, window=None) -> None:
 
         epsilon = 1e-8  # small positive floor to avoid zeroes
         crval = header["CRVAL1"]
@@ -96,41 +187,58 @@ class Velocity:
         noise = np.nan_to_num(noise, nan=epsilon, posinf=epsilon, neginf=epsilon)
         noise = np.abs(noise)
         noise = np.clip(noise, epsilon, np.inf)
+        noise = noise / np.median(noise)
         self.ln_flux = ln_f
         self.ln_lam1 = ln_w
         self.velscale = velscale
         self.noise = noise
         self.snr = np.median(self.f / self.std)
 
-    def resample(self, binwidth):
+    def resample(self, binwidth: float):
+        """
+        Resample the flux and variance arrays to reduce resolution while conserving flux.
+
+        Parameters
+        -------------
+            binwidth (float): Multiplicity of bin width to the current bin width
+
+        Updates:
+        -------------
+            self.f, self.var, self.std, self.w, self.ln_flux, self.ln_lam1,
+            self.velscale, self.noise, self.snr: updated for the resampled spectrum.
+        """
         # flux resample
         epsilon = 1e-8
         fluxresampler = SNRResample(self.f, self.w)
         f, w = fluxresampler.resample(binwidth)
+
         # variance resample
         varresampler = SNRResample(self.var, self.w)
         var, w = varresampler.resample(binwidth)
 
+        # gets rid of problematic datapoints (infinities and NaNs)
         fnans = np.isnan(f)
         x = np.arange(len(f))
         f[fnans] = np.interp(x[fnans], x[~fnans], f[~fnans])
         fzeroes = f == 0.0
         f[fzeroes] = epsilon
-
         varnans = np.isnan(var)
         var[varnans] = epsilon
 
-        self.f = f
-        self.var = var
-        self.std = np.sqrt(var)
-        self.w = w
-
+        # Rebins to log space and cleans up NaNs again (idk why i have to do this again tbh)
         ln_f, ln_w, velscale = util.log_rebin(self.w, self.f)
         ln_f = ln_f / np.median(ln_f)
         noise, _, _ = util.log_rebin(self.w, self.std)
         noise = np.nan_to_num(noise, nan=epsilon, posinf=epsilon, neginf=epsilon)
         noise = np.abs(noise)
         noise = np.clip(noise, epsilon, np.inf)
+        noise = noise / np.median(noise)
+
+        # Updates the values for the resampled spectra
+        self.f = f
+        self.var = var
+        self.std = np.sqrt(var)
+        self.w = w
         self.ln_flux = ln_f
         self.ln_lam1 = ln_w
         self.velscale = velscale
@@ -139,8 +247,8 @@ class Velocity:
 
     def pp(
         self,
-        sps_name,
-        fwhm,
+        sps_name: str,
+        fwhm: float,
         redshift,
         start,
         fixed=[0, 0],
@@ -148,23 +256,51 @@ class Velocity:
         debug=False,
         gpactive=True,
     ):
+        """
+        Run pPXF velocity and dispersion fitting on the preprocessed spectrum.
+
+        Downloads the relevant SPS template if not found locally, constructs the pPXF
+        input grid, and returns the fit result.
+
+        Parameters
+        -------------
+            sps_name (str): Identifier for the SPS model file (e.g., 'E-MILES').
+            fwhm (float): FWHM resolution of the model templates.
+            redshift (float): Initial guess redshift for goodpixels masking.
+            start (list or tuple): Initial guess [V, sigma] for pPXF fit.
+            fixed (list): List of fixed values for pPXF moments (e.g., [0, 0]).
+            bounds (list of lists): Lower and upper bounds for pPXF moments.
+            debug (bool): If True, prints timing and fit error estimates.
+            gpactive (bool): If True, computes goodpixels mask from redshift and template range.
+
+        Returns
+        -------------
+            ppxf.ppxf: The pPXF fit result object.
+        """
+        # Turns attributes into variables inside the method
         velscale = self.velscale
         gc = self.ln_flux
         ln_lam1 = self.ln_lam1
         noise = self.noise
 
+        # Grabs the database model (emiles is used by standard)
         basename = f"spectra_{sps_name}_9.0.npz"
         filename = ppxf_dir / "sps_models" / basename
         if not filename.is_file():
             url = "https://raw.githubusercontent.com/micappe/ppxf_data/main/" + basename
             request.urlretrieve(url, filename)
         sps = lib.sps_lib(filename, velscale, fwhm)
+
+        # Grabs system time
         t = clock()
-        if gpactive:
+
+        if gpactive:  # If goodpixels filtering is activated, do this
             lam_range_temp = [np.min(sps.lam_temp), np.max(sps.lam_temp)]
             goodPixels = util.determine_goodpixels(ln_lam1, lam_range_temp, redshift)
-        else:
+        else:  # Otherwise, just set it was none
             goodPixels = None
+
+        # Pass through pPXF
         pp = ppxf(
             sps.templates,
             gc,
@@ -175,12 +311,13 @@ class Velocity:
             fixed=fixed,
             lam=np.exp(ln_lam1),
             lam_temp=sps.lam_temp,
-            degree=4,
+            degree=6,
             quiet=True,
             bounds=bounds,
             goodpixels=goodPixels,
         )
-        if debug:
+
+        if debug:  # just for the sake of seeing what the outputs are
             print("Elapsed time in pPXF: %.2f s" % (clock() - t))
             c = 299792.458
             errors = pp.error * np.sqrt(pp.chi2)  # Assume the fit is good chi2/DOF=1
@@ -226,15 +363,15 @@ def _velcompare_multi(args):
     vget = Velocity(data, header, variance, window)
     magnitude = hdu[2].data[fibrenum - 1][10]  # type: ignore
     snr_old = vget.snr
+    rebin_width = 0
     if snr_old < snr_target:
         rebin_width = (snr_target / snr_old) ** 2
         # i just remember this from observational astrophysics
         vget.resample(rebin_width)
-        snr = vget.snr
-        print(rebin_width, snr_old, snr)
     if not np.all(vget.f == 0.0) and magnitude < mag:
         pp = vget.pp(sps_name, fwhm, redshift, start, fixed, bounds, gpactive=gpactive)
         snr = vget.snr
+        print(rebin_width, snr_old, snr, pp.chi2)
         return pp, snr, magnitude, literature_rv
     return None
 
@@ -499,6 +636,7 @@ class _CompareResult:
                 cb.set_label("magnitude")  # label for colorbar
             plt.ylabel(r"$v_{AAO}-v_{lit}$")
             plt.xlabel(r"$v_{lit}$")
+            plt.ylim(-800, 800)
             plt.show()
         return x, y, yerr, mags, fits
 
@@ -516,3 +654,6 @@ class _CompareResult:
 
 # simbad has 562kms^-1 for CenA limit as 3sigma as GC (round 1)
 # measure proper motion for potential MW stars (query GAIA catalogue)
+# monte carlo error estimation
+# get default error spectrum, add gaussian of mean of that error
+#

@@ -47,10 +47,10 @@ def plot_single(field, fibre, redshift, fwhm, window, sps_name, start, bounds=No
 
 
 def main():
-    fwhm = 0.5
+    fwhm = 3.4
     redshift = 0.00183
-    window = [4000, 5300]
-    bounds = [[-1000, 10000], [1, 15]]
+    window = [3750, 5500]
+    bounds = [[-1000, 1000], [1, 1000]]
     max_magnitude = 100
     c = 299792.458
     vel = c * np.log(1 + redshift)  # eq.(8) of Cappellari (2017)
@@ -74,10 +74,11 @@ def main():
         start,
         bounds=bounds,
         mag=max_magnitude,
-        # debug=True,
-        gpactive=True,
+        debug=True,
+        gpactive=False,
         saveppxf=True,
         snr_colormap=True,
+        snr_target=10.0,
     )
 
     # fulldata = compare.full_data()
@@ -86,7 +87,7 @@ def main():
     #     fwhm,
     #     window,
     #     redshift,
-    #     start,
+    #     start,int
     #     bounds=bounds,
     #     mag=max_magnitude,
     #     gpactive=True,
@@ -106,7 +107,7 @@ def main():
     df.to_csv(csvfile)
 
 
-if __name__ == "__main__":
+if __name__ == "__main__":  # just good practice tbh
     main()
 
 # rebin stuff?
