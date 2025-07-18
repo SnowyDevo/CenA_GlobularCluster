@@ -656,4 +656,4 @@ class _CompareResult:
 # measure proper motion for potential MW stars (query GAIA catalogue)
 # monte carlo error estimation
 # get default error spectrum, add gaussian of mean of that error
-#
+# wtf
