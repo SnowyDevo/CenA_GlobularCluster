@@ -11,6 +11,7 @@ import numpy as np
 import ppxf.ppxf_util as util
 import ppxf.sps_util as lib
 from astropy.io import fits
+from astropy.table import Table
 from ppxf.ppxf import ppxf
 from specutils import Spectrum
 from specutils.manipulation import FluxConservingResampler
@@ -380,6 +381,7 @@ def _getvel_multi(args):
     (
         field,
         fibrenum,
+        gcid,
         window,
         sps_name,
         fwhm,
@@ -405,10 +407,11 @@ def _getvel_multi(args):
         # i just remember this from observational astrophysics
         vget.resample(rebin_width)
 
-    if np.all(vget.f == 0.0) and magnitude < mag:
+    if not np.all(vget.f == 0.0) and magnitude < mag:
         pp = vget.pp(sps_name, fwhm, redshift, start, fixed, bounds, gpactive=gpactive)
+
         snr = vget.snr
-        return ra, dec, pp, snr, magnitude
+        return gcid, ra, dec, pp, snr, magnitude
     return None
 
 
@@ -441,24 +444,7 @@ class Compare:
                     data.append([fibrenum, radial_velocity])
         return _CompareResult(data, fielddata=fielddata)
 
-    def full_data(self):
-        data = []
-        for fieldnum, field in enumerate(self.fieldlist, start=1):
-            hduf = fits.open(field)
-            dataf = hduf[2].data  # type: ignore
-            data_fibres = []
-            for fibrenum, _ in enumerate(dataf, start=1):
-                data_fibres.append(fibrenum)
-            data.append([field, fieldnum, data_fibres])
-        return _CompareResult(data)
-
-
-class _CompareResult:
-    def __init__(self, data, fielddata=None) -> None:
-        self.data = data
-        self.fielddata = fielddata
-
-    def getvel(
+    def full_data(
         self,
         sps_name,
         fwhm,
@@ -473,17 +459,67 @@ class _CompareResult:
         # saveppxf=False,
         snr_target=20.0,
     ):
-        tasks = []
+        args = (
+            sps_name,
+            fwhm,
+            window,
+            redshift,
+            start,
+            fixed,
+            bounds,
+            mag,
+            # debug=False,
+            gpactive,
+            # saveppxf=False,
+            snr_target,
+        )
+        data = []
+        for fieldnum, field in enumerate(self.fieldlist, start=1):
+            hduf = fits.open(field)
+            dataf = hduf[2].data  # type: ignore
+            data_fibres = []
+            for fibrenum, fibredata in enumerate(dataf, start=1):
+                gcid = fibredata[0]
+                data_fibres.append([fibrenum, gcid])
+            data.append([field, fieldnum, data_fibres])
+        return _CompareResult(data)._getvel(*args)
+
+
+class _CompareResult:
+    def __init__(self, data, fielddata=None) -> None:
+        self.data = data
+        self.fielddata = fielddata
+
+    def _getvel(
+        self,
+        sps_name,
+        fwhm,
+        window,
+        redshift,
+        start,
+        fixed=[0, 0],
+        bounds=None,
+        mag=20,
+        # debug=False,
+        gpactive=True,
+        # saveppxf=False,
+        snr_target=20.0,
+    ):
         mags = []
         x = []
         y = []
         rv = []
+        drv = []
         snr_list = []
+        gcid_list = []
+
+        tasks = []
         for field, _, fibre_data in self.data:
-            for fibrenum in fibre_data:
+            for fibrenum, gcid in fibre_data:
                 args = (
                     field,
                     fibrenum,
+                    gcid,
                     window,
                     sps_name,
                     fwhm,
@@ -504,8 +540,9 @@ class _CompareResult:
             )
             for processes_result in results:
                 if processes_result is not None:
-                    ra, dec, pp, snr, magnitude = processes_result
+                    gcid, ra, dec, pp, snr, magnitude = processes_result
                     ppxf_rv = pp.sol[0]
+                    ppxf_drv = pp.error[0]
                     # sigma = pp.sol[1]
                     # lam = pp.lam
                     # gal = pp.galaxy
@@ -514,16 +551,30 @@ class _CompareResult:
                     x.append(ra)
                     y.append(dec)
                     rv.append(ppxf_rv)
+                    drv.append(ppxf_drv)
                     mags.append(magnitude)
                     snr_list.append(snr)
+
             plt.figure()
             scatter = plt.scatter(x, y, c=rv, cmap="coolwarm")
             cb = plt.colorbar(scatter)
-            cb.set_label("Radial Velocity ('km/s')")
-            plt.xlabel("RA (radians)")
-            plt.ylabel("DEC (radians)")
+            cb.set_label(r"Radial Velocity ($km s^{-1}$)")
+            plt.xlabel("RA (deg)")
+            plt.ylabel("DEC (deg)")
             plt.grid()
             plt.show()
+            savedir = Path("Fits_Processing/Map")
+            savedir.mkdir(parents=True, exist_ok=True)
+            plt.savefig(f"{savedir}/velocitymap.png")
+            plt.close()
+
+            table = Table(
+                [gcid_list, x, y, rv, drv, snr_list],
+                names=("GCID", "RA", "DEC", "RV", "dRV", "S/N"),
+            )
+            table.write(
+                f"{savedir}/output.txt", format="ascii.fixed_width", overwrite=True
+            )
 
     def velcompare(
         self,
