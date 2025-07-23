@@ -12,6 +12,7 @@ from astropy.io import fits
 sys.path.insert(0, "ppxfanalyze")
 
 from ppxfanalyze import analyze as ad
+from ppxfanalyze import velocity as vd
 
 mpl.use("QtAgg")
 
@@ -38,7 +39,7 @@ def plot_single(field, fibre, redshift, fwhm, window, sps_name, start, bounds=No
     data = hdu[0].data[fibre - 1]  # type: ignore
     header = hdu[0].header  # type: ignore
     variance = hdu[1].data[fibre - 1]  # type: ignore
-    vget = ad.Velocity(data, header, variance, window)
+    vget = vd.Velocity(data, header, variance, window)
     pp = vget.pp(sps_name, fwhm, redshift, start=start, bounds=bounds)
 
     pp.plot()
@@ -64,9 +65,24 @@ def main():
     matchdata = "Literature_Data/beasely2008_matches_redo.fits"
     # matchdata = "Literature_Data/hughesmatches.fits"
     compare = ad.Compare(field_list, 1, save_directory)
-    compareddata = compare.compare_data(matchdata)
+    # compareddata = compare.compare_data(matchdata)
 
-    x, y, yerr, mags, _ = compareddata.velcompare(
+    # x, y, yerr, mags, _ = compareddata.velcompare(
+    #     sps_name,
+    #     fwhm,
+    #     window,
+    #     redshift,
+    #     start,
+    #     bounds=bounds,
+    #     mag=max_magnitude,
+    #     debug=True,
+    #     gpactive=False,
+    #     saveppxf=True,
+    #     snr_colormap=True,
+    #     snr_target=10.0,
+    # )
+
+    compare.full_data(
         sps_name,
         fwhm,
         window,
@@ -74,37 +90,21 @@ def main():
         start,
         bounds=bounds,
         mag=max_magnitude,
-        debug=True,
-        gpactive=False,
-        saveppxf=True,
-        snr_colormap=True,
-        snr_target=10.0,
+        gpactive=True,
     )
-
-    # fulldata = compare.full_data()
-    # fulldata.getvel(
-    #     sps_name,
-    #     fwhm,
-    #     window,
-    #     redshift,
-    #     start,int
-    #     bounds=bounds,
-    #     mag=max_magnitude,
-    #     gpactive=True,
+    # df = pd.DataFrame(
+    #     {
+    #         "RV B08": x,
+    #         "RV AAO - RV B08": y,
+    #         "RV Error": yerr,
+    #         "Magnitude": mags,
+    #     }
     # )
-    df = pd.DataFrame(
-        {
-            "RV B08": x,
-            "RV AAO - RV B08": y,
-            "RV Error": yerr,
-            "Magnitude": mags,
-        }
-    )
-
-    csvdirectory = save_directory / "CSV"
-    csvdirectory.mkdir(parents=True, exist_ok=True)
-    csvfile = str(csvdirectory / "data.txt")
-    df.to_csv(csvfile)
+    #
+    # csvdirectory = save_directory / "CSV"
+    # csvdirectory.mkdir(parents=True, exist_ok=True)
+    # csvfile = str(csvdirectory / "data.txt")
+    # df.to_csv(csvfile)
 
 
 if __name__ == "__main__":  # just good practice tbh
