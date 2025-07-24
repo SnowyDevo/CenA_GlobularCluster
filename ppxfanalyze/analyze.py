@@ -1,26 +1,115 @@
+"""Module for spectral velocity and dispersion fitting using pPXF.
+
+This module provides functionality to preprocess and fit observed spectra
+using the penalized pixel-fitting (pPXF) method. It includes support for:
+- Loading and smoothing SPS (stellar population synthesis) templates.
+- Performing velocity and velocity dispersion fitting.
+- Applying goodpixels masking based on redshift and template range.
+- Downloading E-MILES model files if not found locally.
+
+Classes
+-------
+Compare
+    Main interface for performing pPXF fits on preprocessed spectra.
+
+Functions
+---------
+None explicitly defined at module level.
+
+Notes
+-----
+Requires the `ppxf` package, NumPy, and SciPy. Downloads model files from
+`https://github.com/micappe/ppxf_data`.
+
+Examples
+--------
+>>> obj = YourClassName(...)
+>>> result = obj.pp("E-MILES", fwhm=2.51, redshift=0.003, start=(100.0, 150.0))
+>>> print(result.sol)
+
+Author
+------
+Carl Aquino
+carl.aquino@ucalgary.ca
+
+"""
+
+from __future__ import annotations
+
 import os
 from multiprocessing import Pool
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 import numpy as np
+import ppxf
 import ppxf.ppxf_util as util
 from astropy.io import fits
 from astropy.table import Table
 from tqdm import tqdm
 from velocity import Velocity
 
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+    from numpy.typing import ArrayLike
+
+# I'm on linux, I use QtAgg backend for matplotlib interactive plots
 mpl.use("QtAgg")
 
+# Directory to save FITS processing results
 save_directory = Path("Fits_Processing")
 
+# Directory containing pPXF utility files and SPS models
 ppxf_dir = Path(util.__file__).parent
 
+# Number of CPU cores available for multiprocessing
 num_cores = os.cpu_count()
 
 
-def _velcompare_multi(args):
+def _velcompare_multi(args: tuple) -> None | tuple[ppxf.ppxf, float, float, float]:
+    """Multiprocessing helper function to perform velocity comparison for a given fiber spectrum.
+
+    Parameters
+    ----------
+    args : tuple
+        Unpacked tuple containing:
+        - field : Path or str
+            Path to the FITS file containing spectral data.
+        - fibrenum : int
+            Fiber number (1-indexed) within the FITS file.
+        - window : tuple[int, int]
+            Wavelength range (min, max) to use for processing.
+        - sps_name : str
+            Identifier for the SPS model to use.
+        - fwhm : float
+            Spectral resolution FWHM of templates.
+        - redshift : float
+            Initial redshift guess.
+        - start : tuple[float, float]
+            Initial guess of velocity and velocity dispersion for pPXF.
+        - fixed : tuple[int, int] or None
+            Moments fixed during fitting (default None).
+        - bounds : list or None
+            Parameter bounds for fitting (default None).
+        - literature_rv : float
+            Radial velocity from literature to compare against.
+        - mag : float
+            Magnitude threshold to filter spectra.
+        - gpactive : bool
+            Whether to use goodpixels masking in pPXF.
+        - snr_target : float
+            Desired minimum signal-to-noise ratio.
+
+    Returns
+    -------
+    tuple or None
+        Returns tuple (ppxf_result, snr, magnitude, literature_rv) if fit was successful,
+        otherwise None if spectrum did not meet criteria.
+
+    """
     (
         field,
         fibrenum,
@@ -37,26 +126,75 @@ def _velcompare_multi(args):
         snr_target,
     ) = args
 
+    # Open FITS file and extract fiber spectrum, header, and variance
     hdu = fits.open(field)
-    data = hdu[0].data[fibrenum - 1]  # type: ignore
-    header = hdu[0].header  # type: ignore
-    variance = hdu[1].data[fibrenum - 1]  # type:ignore
+    data = hdu[0].data[fibrenum - 1]
+    header = hdu[0].header
+    variance = hdu[1].data[fibrenum - 1]
+
+    # Initialize velocity fitter object with spectrum and metadata
     vget = Velocity(data, header, variance, window)
-    magnitude = hdu[2].data[fibrenum - 1][10]  # type: ignore
+    magnitude = hdu[2].data[fibrenum - 1][10]
     snr_old = vget.snr
+
+    # Resample spectrum if SNR below target, to improve SNR by binning
     rebin_width = 0
     if snr_old < snr_target:
         rebin_width = (snr_target / snr_old) ** 2
-        # i just remember this from observational astrophysics
         vget.resample(rebin_width)
+
+    # If flux is nonzero and magnitude threshold met, run pPXF fitting
     if not np.all(vget.f == 0.0) and magnitude < mag:
         pp = vget.pp(sps_name, fwhm, redshift, start, fixed, bounds, gpactive=gpactive)
         snr = vget.snr
         return pp, snr, magnitude, literature_rv
+
     return None
 
 
-def _getvel_multi(args):
+def _getvel_multi(
+    args: tuple,
+) -> None | tuple[str, float, float, ppxf.ppxf, float, float]:
+    """Multiprocessing helper function to extract velocities, RA, DEC, and other metadata.
+
+    Parameters
+    ----------
+    args : tuple
+        Unpacked tuple containing:
+        - field : Path or str
+            FITS file path.
+        - fibrenum : int
+            Fiber number within the FITS.
+        - gcid : int or str
+            Globular cluster ID or unique spectrum ID.
+        - window : tuple[int, int]
+            Wavelength window for trimming.
+        - sps_name : str
+            SPS model identifier.
+        - fwhm : float
+            Template resolution.
+        - redshift : float
+            Initial redshift guess.
+        - start : tuple[float, float]
+            Initial velocity and dispersion guesses.
+        - fixed : tuple[int, int] or None
+            Fixed moments in pPXF.
+        - bounds : list or None
+            Bounds on pPXF parameters.
+        - mag : float
+            Magnitude cutoff.
+        - gpactive : bool
+            Enable goodpixels masking.
+        - snr_target : float
+            Target SNR for resampling.
+
+    Returns
+    -------
+    tuple or None
+        Returns (gcid, RA, DEC, pPXF fit result, snr, magnitude) on success,
+        None otherwise.
+
+    """
     (
         field,
         fibrenum,
@@ -73,44 +211,95 @@ def _getvel_multi(args):
         snr_target,
     ) = args
 
+    # Open FITS file and extract fiber spectrum, header, variance
     hdu = fits.open(field)
-    data = hdu[0].data[fibrenum - 1]  # type:ignore
-    header = hdu[0].header  # type:ignore
-    variance = hdu[1].data[fibrenum - 1]  # type:ignore
+    data = hdu[0].data[fibrenum - 1]
+    header = hdu[0].header
+    variance = hdu[1].data[fibrenum - 1]
+
+    # Initialize Velocity object
     vget = Velocity(data, header, variance, window)
-    magnitude = hdu[2].data[fibrenum - 1][10]  # type:ignore
-    ra = hdu[2].data[fibrenum - 1][1]  # type:ignore
-    dec = hdu[2].data[fibrenum - 1][2]  # type:ignore
+
+    # Extract magnitude, RA, DEC from fiber metadata table extension
+    magnitude = hdu[2].data[fibrenum - 1][10]
+    ra = hdu[2].data[fibrenum - 1][1]
+    dec = hdu[2].data[fibrenum - 1][2]
+
+    # Resample spectrum if SNR below target threshold
     if vget.snr < snr_target:
         rebin_width = (snr_target / vget.snr) ** 2
-        # i just remember this from observational astrophysics
         vget.resample(rebin_width)
 
+    # Proceed only if spectrum has nonzero flux and magnitude passes threshold
     if (not np.all(vget.f == 0.0)) and (magnitude < mag):
         pp = vget.pp(sps_name, fwhm, redshift, start, fixed, bounds, gpactive=gpactive)
-
         snr = vget.snr
         return gcid, ra, dec, pp, snr, magnitude
+
     return None
 
 
 class Compare:
-    def __init__(self, fieldlist, fieldnum, save_directory):
+    """Class to manage comparing spectral data across fields and fibers.
+
+    This class uses the velocity.py module for spectral fitting, and handling batch processing.
+
+    Parameters
+    ----------
+    fieldlist : list or np.ndarray
+        List of paths to FITS files representing different fields.
+    fieldnum : int
+        Index of the field currently being processed (1-indexed).
+    save_directory : Path or str
+        Directory path where results will be saved.
+
+    """
+
+    def __init__(
+        self,
+        fieldlist: np.ndarray | list,
+        fieldnum: int,
+        save_directory: Path | str,
+    ) -> None:
         self.fieldlist = fieldlist
         self.fieldnum = fieldnum
         self.save_dir = save_directory
 
-    def compare_data(self, matchdata, debug=False):
+    def compare_data(
+        self,
+        matchdata: np.ndarray,
+        *,
+        debug: bool = False,
+    ) -> _CompareResult:
+        """Compare radial velocities between current field and provided literature data.
+
+        Parameters
+        ----------
+        matchdata : Path or str
+            Path to FITS file with literature velocities for matching.
+        debug : bool, optional
+            If True, print debug information (default False).
+
+        Returns
+        -------
+        _CompareResult
+            Object holding comparison results and prepared for further processing.
+
+        """
+        # Open current field FITS file and extract fiber metadata
         fielddata = self.fieldlist[self.fieldnum - 1]
         self.fielddata = fielddata
         hduf = fits.open(fielddata)
-        dataf = hduf[2].data  # type: ignore
+        dataf = hduf[2].data
 
+        # Open literature data FITS and create lookup dict mapping fiber ID to data
         hduc = fits.open(matchdata)
-        datac = hduc[1].data  # type: ignore
+        datac = hduc[1].data
 
         datac_map = {row[1]: [idx, row[0]] for idx, row in enumerate(datac)}
+
         data = []
+        # For each fiber in current field, check if it exists in literature, then compare RV
         for fibrenum, row in enumerate(dataf, start=1):
             if row[0] in datac_map:
                 rvidx = datac_map[row[0]][0]
@@ -119,25 +308,56 @@ class Compare:
                     fibre_numberdebug = datac_map[row[0]][1]
                     print(f"DEBUG: {radial_velocity} RV : {row[0]}")
                     print(f"       {fibre_numberdebug} {fibrenum}")
-                if radial_velocity <= 2000:
+                if radial_velocity <= 2000:  # noqa: PLR2004
                     data.append([fibrenum, radial_velocity])
+
         return _CompareResult(data, fielddata=fielddata)
 
     def full_data(
         self,
-        sps_name,
-        fwhm,
-        window,
-        redshift,
-        start,
-        fixed=[0, 0],
-        bounds=None,
-        mag=20,
-        # debug=False,
-        gpactive=True,
-        # saveppxf=False,
-        snr_target=20.0,
-    ):
+        sps_name: str,
+        fwhm: float,
+        window: tuple[int, int],
+        redshift: float,
+        start: tuple[float, float],
+        fixed: None | list[int, int] | tuple[int, int] = None,
+        bounds: None | Sequence[Sequence[int]] = None,
+        mag: float = 20.0,
+        snr_target: float = 20.0,
+        *,
+        gpactive: bool = True,
+    ) -> _CompareResult:
+        """Prepare full dataset from all fields for velocity fitting.
+
+        Parameters
+        ----------
+        sps_name : str
+            SPS model identifier.
+        fwhm : float
+            FWHM of model templates.
+        window : tuple[int, int]
+            Wavelength window for trimming spectra.
+        redshift : float
+            Initial redshift guess.
+        start : tuple[float, float]
+            Initial velocity and dispersion guesses.
+        fixed : list or tuple, optional
+            Moments fixed during pPXF fitting (default [0, 0]).
+        bounds : list or None, optional
+            Bounds for fitting parameters.
+        mag : float, optional
+            Magnitude cutoff for spectra (default 20).
+        gpactive : bool, optional
+            Use goodpixels masking in pPXF (default True).
+        snr_target : float, optional
+            Target minimum SNR for resampling (default 20.0).
+
+        Returns
+        -------
+        _CompareResult
+            Object with prepared fiber data ready for velocity fitting.
+
+        """
         args = (
             sps_name,
             fwhm,
@@ -147,43 +367,92 @@ class Compare:
             fixed,
             bounds,
             mag,
-            # debug=False,
             gpactive,
-            # saveppxf=False,
             snr_target,
         )
+
+        if fixed is None:
+            fixed = (0, 0)
+        if bounds is None:
+            bounds = [[0, 1000], [1, 50]]
+
         data = []
+        # Iterate over all fields, extract fiber IDs for all fibers
         for fieldnum, field in enumerate(self.fieldlist, start=1):
             hduf = fits.open(field)
-            dataf = hduf[2].data  # type: ignore
+            dataf = hduf[2].data
             data_fibres = []
             for fibrenum, fibredata in enumerate(dataf, start=1):
                 gcid = fibredata[0]
                 data_fibres.append([fibrenum, gcid])
             data.append([field, fieldnum, data_fibres])
-        return _CompareResult(data)._getvel(*args)
+
+        return _CompareResult(data)._getvel(*args)  # noqa: SLF001
 
 
 class _CompareResult:
-    def __init__(self, data, fielddata=None) -> None:
+    """Internal class to hold comparison or velocity fitting results.
+
+    This class performs multiprocessing velocity fitting tasks.
+
+    Parameters
+    ----------
+    data : list
+        List of fiber data tuples or comparison data.
+    fielddata : Path or str, optional
+        Path to FITS file for current field (used in comparison).
+
+    """
+
+    def __init__(self, data: list, fielddata: None | str = None) -> None:
         self.data = data
         self.fielddata = fielddata
 
     def _getvel(
         self,
-        sps_name,
-        fwhm,
-        window,
-        redshift,
-        start,
-        fixed=[0, 0],
-        bounds=None,
-        mag=20,
-        # debug=False,
-        gpactive=True,
-        # saveppxf=False,
-        snr_target=20.0,
-    ):
+        sps_name: str,
+        fwhm: float,
+        window: tuple[int, int] | list[float, float],
+        redshift: float,
+        start: tuple[float, float] | list[float, float],
+        fixed: None | list[int, int] | tuple[int, int] = None,
+        bounds: None | Sequence[Sequence[int]] = None,
+        mag: float = 20.0,
+        snr_target: float = 20.0,
+        *,
+        gpactive: bool = True,
+    ) -> None:
+        """Run multiprocessing velocity extraction on all fiber spectra.
+
+        Parameters
+        ----------
+        sps_name : str
+            SPS model identifier.
+        fwhm : float
+            Template FWHM resolution.
+        window : tuple[int, int]
+            Wavelength window for trimming.
+        redshift : float
+            Initial redshift guess.
+        start : tuple[float, float]
+            Initial velocity and velocity dispersion.
+        fixed : list or tuple, optional
+            Fixed moments for pPXF fitting.
+        bounds : list or None, optional
+            Bounds on fitting parameters.
+        mag : float, optional
+            Magnitude cutoff for processing.
+        gpactive : bool, optional
+            Use goodpixels masking.
+        snr_target : float, optional
+            Target SNR threshold for resampling.
+
+        Returns
+        -------
+        None
+            This method saves velocity maps and data tables, and produces plots.
+
+        """
         mags = []
         x = []
         y = []
@@ -193,6 +462,7 @@ class _CompareResult:
         gcid_list = []
 
         tasks = []
+        # Create tasks list for multiprocessing pool
         for field, _, fibre_data in self.data:
             for fibrenum, gcid in fibre_data:
                 args = (
@@ -211,6 +481,8 @@ class _CompareResult:
                     snr_target,
                 )
                 tasks.append(args)
+
+        # Multiprocessing pool to parallelize velocity extraction
         with Pool(processes=num_cores) as pool:
             results = tqdm(
                 pool.imap(_getvel_multi, tasks),
@@ -222,10 +494,6 @@ class _CompareResult:
                     gcid, ra, dec, pp, snr, magnitude = processes_result
                     ppxf_rv = pp.sol[0]
                     ppxf_drv = pp.error[0]
-                    # sigma = pp.sol[1]
-                    # lam = pp.lam
-                    # gal = pp.galaxy
-                    # fit = pp.bestfit
 
                     x.append(ra)
                     y.append(dec)
@@ -235,6 +503,7 @@ class _CompareResult:
                     snr_list.append(snr)
                     gcid_list.append(gcid)
 
+            # Plot spatial map of radial velocities
             plt.figure()
             scatter = plt.scatter(x, y, c=rv, cmap="coolwarm")
             cb = plt.colorbar(scatter)
@@ -243,37 +512,83 @@ class _CompareResult:
             plt.ylabel("DEC (deg)")
             plt.grid()
             plt.show()
+
+            # Save the velocity map figure
             savedir = Path("Fits_Processing/Map")
             savedir.mkdir(parents=True, exist_ok=True)
             plt.savefig(f"{savedir}/velocitymap.png")
             plt.close()
 
+            # Save output table with results
             table = Table(
                 [gcid_list, x, y, rv, drv, snr_list],
                 names=("GCID", "RA", "DEC", "RV", "dRV", "S/N"),
             )
             table.write(
-                f"{savedir}/output.txt", format="ascii.fixed_width", overwrite=True
+                f"{savedir}/output.txt",
+                format="ascii.fixed_width",
+                overwrite=True,
             )
             table.write(f"{savedir}/output.csv", format="ascii.csv", overwrite=True)
 
     def velcompare(
         self,
-        sps_name,
-        fwhm,
-        window,
-        redshift,
-        start,
-        fixed=[0, 0],
-        bounds=None,
-        mag=20,
-        debug=False,
-        gpactive=True,
-        saveppxf=False,
-        show=True,
-        snr_colormap=False,
-        snr_target=20.0,
-    ):
+        sps_name: str,
+        fwhm: float,
+        window: tuple[int, int],
+        redshift: float,
+        start: tuple[float, float],
+        fixed: None | list[int, int] | tuple[int, int] = None,
+        bounds: None | Sequence[Sequence[int]] = None,
+        mag: float = 20.0,
+        snr_target: float = 20.0,
+        *,
+        debug: bool = False,
+        gpactive: bool = True,
+        saveppxf: bool = False,
+        show: bool = True,
+        snr_colormap: bool = False,
+    ) -> tuple[float, float, float, float, ArrayLike]:
+        """Compare velocities from current data with literature values using multiprocessing.
+
+        Parameters
+        ----------
+        sps_name : str
+            SPS model identifier.
+        fwhm : float
+            Template resolution.
+        window : tuple[int, int]
+            Wavelength trimming window.
+        redshift : float
+            Initial redshift guess.
+        start : tuple[float, float]
+            Initial velocity and velocity dispersion guesses.
+        fixed : list or tuple, optional
+            Fixed pPXF moments.
+        bounds : list or None, optional
+            Bounds on fitting parameters.
+        mag : float, optional
+            Magnitude cutoff.
+        debug : bool, optional
+            Enable debug plotting (default False).
+        gpactive : bool, optional
+            Enable goodpixels masking.
+        saveppxf : bool, optional
+            Save pPXF fit plots to disk.
+        show : bool, optional
+            Show comparison plot.
+        snr_colormap : bool, optional
+            Use SNR as colormap in plot instead of magnitude.
+        snr_target : float, optional
+            Target minimum SNR for resampling.
+
+        Returns
+        -------
+        tuple
+            Arrays of literature RV (x), difference RV (y), errors (yerr),
+            magnitudes (mags), and fit data (fits).
+
+        """
         y = []
         x = []
         mags = []
@@ -282,6 +597,7 @@ class _CompareResult:
         pplist = []
         snr = []
 
+        # Build tasks for multiprocessing
         tasks = [
             (
                 self.fielddata,
@@ -310,14 +626,12 @@ class _CompareResult:
             for xymag in results:
                 if xymag is not None:
                     pp, snrval, magnitude, data_rv = xymag
-                    # get pp data
                     ppxf_rv = pp.sol[0]
                     lam = pp.lam
                     gal = pp.galaxy
                     fit = pp.bestfit
                     error = pp.error[0]
 
-                    # append into arrays
                     y.append(ppxf_rv - data_rv)
                     x.append(data_rv)
                     mags.append(magnitude)
@@ -325,17 +639,17 @@ class _CompareResult:
                     fits.append((lam, gal, fit))
                     yerr.append(error)
                     pplist.append(pp)
+
         if debug:
             _, ax = plt.subplots(ncols=2, nrows=5)
             ax = ax.ravel()
             for i, p in enumerate(fits):
-                if i < 10:
+                if i < 10:  # noqa: PLR2004
                     lam, gal, fit = p
                     ax[i].plot(lam, gal, "k", label=f"Literature: {x[i]}")
                     ax[i].plot(lam, fit, "r", label=f"OURDATA: {(y[i]+x[i]):.0f}")
                     ax[i].set_ylim(-1, 6)
             plt.show()
-
         if saveppxf:
             directory = Path("Fits_Processing/pPXF_results")
             directory.mkdir(parents=True, exist_ok=True)
