@@ -261,6 +261,18 @@ class Compare:
         fieldnum: int,
         save_directory: Path | str,
     ) -> None:
+        """Initialize the object with FITS paths, field index, and output directory.
+
+        Parameters
+        ----------
+        fieldlist : list or np.ndarray
+            List of paths to FITS files representing different fields.
+        fieldnum : int
+            Index of the field currently being processed (1-indexed).
+        save_directory : Path or str
+            Directory path where results will be saved.
+
+        """
         self.fieldlist = fieldlist
         self.fieldnum = fieldnum
         self.save_dir = save_directory
