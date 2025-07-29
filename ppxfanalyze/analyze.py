@@ -47,6 +47,7 @@ import numpy as np
 import ppxf.ppxf_util as util
 from astropy.io import fits
 from astropy.table import Table
+from error import Error
 from tqdm import tqdm
 from velocity import Velocity
 
@@ -69,7 +70,7 @@ ppxf_dir = Path(util.__file__).parent
 num_cores = os.cpu_count()
 
 
-def _velcompare_multi(args: tuple) -> None | tuple[ppxf, float, float, float]:  # type: ignore[attr-defined]
+def _velcompare_multi(args: tuple) -> None | tuple[ppxf, float, float, float, tuple]:  # type: ignore[attr-defined]
     """Multiprocessing helper function to perform velocity comparison for a given fiber spectrum.
 
     Parameters
@@ -139,6 +140,7 @@ def _velcompare_multi(args: tuple) -> None | tuple[ppxf, float, float, float]:  
 
     # Initialize velocity fitter object with spectrum and metadata
     vget = Velocity(data, wave, variance, window)
+    errget = Error(data, header, variance, window)
     magnitude = float(hdu[2].data[fibrenum - 1][10])  # type: ignore[attr-defined]
     snr_old = vget.snr
     literature_rv = float(literature_rv)
@@ -151,18 +153,27 @@ def _velcompare_multi(args: tuple) -> None | tuple[ppxf, float, float, float]:  
     # If flux is nonzero and magnitude threshold met, run pPXF fitting
     if not np.all(vget.f == 0.0) and magnitude < mag:
         pp = vget.pp(sps_name, fwhm, redshift, start, fixed, bounds, gpactive=gpactive)
+        err = errget.errorvelocity(
+            sps_name,
+            fwhm,
+            redshift,
+            start,
+            fixed,
+            bounds,
+            gpactive=gpactive,
+        )
         snr = float(vget.snr)
-        return pp, snr, magnitude, literature_rv
+        return pp, snr, magnitude, literature_rv, err
 
     return None
 
 
 def _getvel_multi(
     args: tuple,
-) -> None | tuple[str, float, float, ppxf, float, float]:
+) -> None | tuple[str, float, float, ppxf, float, float, tuple]:
     """Multiprocessing helper function to extract velocities, RA, DEC, and other metadata.
 
-    Parameters
+    Parameter
     ----------
     args : tuple
         Unpacked tuple containing:
@@ -221,9 +232,15 @@ def _getvel_multi(
     data = hdu[0].data[fibrenum - 1]  # type: ignore[attr-defined]
     header = hdu[0].header  # type: ignore[attr-defined]
     variance = hdu[1].data[fibrenum - 1]  # type: ignore[attr-defined]
+    crval = header["CRVAL1"]
+    cdelt = header["CDELT1"]
+    naxis = header["NAXIS1"]
+    crpix = header.get("CRPIX1", 1.0)  # default to 1 if missing
+    wave = np.sort(crval + (np.arange(naxis) - (crpix - 1)) * cdelt)
 
     # Initialize Velocity object
-    vget = Velocity(data, header, variance, window)
+    vget = Velocity(data, wave, variance, window)
+    errget = Error(data, header, variance, window)
 
     # Extract magnitude, RA, DEC from fiber metadata table extension
     magnitude = float(hdu[2].data[fibrenum - 1][10])  # type: ignore[attr-defined]
@@ -241,8 +258,17 @@ def _getvel_multi(
     # Proceed only if spectrum has nonzero flux and magnitude passes threshold
     if (not np.all(vget.f == 0.0)) and (magnitude < mag):
         pp = vget.pp(sps_name, fwhm, redshift, start, fixed, bounds, gpactive=gpactive)
+        err = errget.errorvelocity(
+            sps_name,
+            fwhm,
+            redshift,
+            start,
+            fixed,
+            bounds,
+            gpactive=gpactive,
+        )
         snr = float(vget.snr)
-        return gcid, ra, dec, pp, snr, magnitude
+        return gcid, ra, dec, pp, snr, magnitude, err
 
     return None
 
@@ -474,6 +500,7 @@ class _CompareResult:
         x = []
         y = []
         rv = []
+        mcrv = []  # monte carlo RV
         drv = []
         snr_list = []
         gcid_list = []
@@ -508,13 +535,14 @@ class _CompareResult:
             )
             for processes_result in results:
                 if processes_result is not None:
-                    gcid, ra, dec, pp, snr, magnitude = processes_result
+                    gcid, ra, dec, pp, snr, magnitude, err = processes_result
                     ppxf_rv = pp.sol[0]
-                    ppxf_drv = pp.error[0]
-
+                    ppxf_mcrv = err[0][0]
+                    ppxf_drv = err[0][1]
                     x.append(ra)
                     y.append(dec)
                     rv.append(ppxf_rv)
+                    mcrv.append(ppxf_mcrv)
                     drv.append(ppxf_drv)
                     mags.append(magnitude)
                     snr_list.append(snr)
@@ -522,7 +550,7 @@ class _CompareResult:
 
             # Plot spatial map of radial velocities
             plt.figure()
-            scatter = plt.scatter(x, y, c=rv, cmap="coolwarm")
+            scatter = plt.scatter(x, y, c=mcrv, cmap="coolwarm")
             cb = plt.colorbar(scatter)
             cb.set_label(r"Radial Velocity ($km s^{-1}$)")
             plt.xlabel("RA (deg)")
@@ -538,7 +566,7 @@ class _CompareResult:
 
             # Save output table with results
             table = Table(
-                [gcid_list, x, y, rv, drv, snr_list],
+                [gcid_list, x, y, mcrv, drv, snr_list],
                 names=("GCID", "RA", "DEC", "RV", "dRV", "S/N"),
             )
             table.write(
@@ -642,14 +670,15 @@ class _CompareResult:
             )
             for xymag in results:
                 if xymag is not None:
-                    pp, snrval, magnitude, data_rv = xymag
+                    pp, snrval, magnitude, data_rv, err = xymag
                     ppxf_rv = pp.sol[0]
                     lam = pp.lam
                     gal = pp.galaxy
                     fit = pp.bestfit
-                    error = pp.error[0]
+                    error = err[0][1]
+                    mcrv = err[0][0]
 
-                    y.append(ppxf_rv - data_rv)
+                    y.append(mcrv - data_rv)
                     x.append(data_rv)
                     mags.append(magnitude)
                     snr.append(snrval)

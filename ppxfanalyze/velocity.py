@@ -327,10 +327,11 @@ class Velocity:
         start: tuple[float, float],
         fixed: None | tuple[int, int] = None,
         bounds: None | Sequence[Sequence[int]] = None,
-        *,
         debug: bool = False,
         gpactive: bool = True,
-    ) -> ppxf.ppxf:  # type: ignore[attr-defined]
+        goodpixels: None | np.ndarray = None,
+        sps: None | lib.sps_lib = None,
+    ) -> ppxf:  # type: ignore[attr-defined]
         """Run pPXF velocity and dispersion fitting on the preprocessed spectrum.
 
         Downloads the relevant SPS template if not found locally, constructs the pPXF
@@ -354,6 +355,10 @@ class Velocity:
             If True, prints timing and fit error estimates (default False).
         gpactive : bool, optional
             If True, computes goodpixels mask from redshift and template range (default True).
+        goodpixels : np.ndarray
+            Sets a goodpixels array.
+        sps : sps_lib
+            Sets a stellar library.
 
         Returns
         -------
@@ -373,18 +378,17 @@ class Velocity:
             bounds = [[0, 1000], [1, 50]]
 
         # Grabs the database model (emiles is used by standard)
-        basename = f"spectra_{sps_name}_9.0.npz"
-        filename = ppxf_dir / "sps_models" / basename
-        sps = lib.sps_lib(filename, velscale, fwhm)
+        if sps is None:
+            basename = f"spectra_{sps_name}_9.0.npz"
+            filename = ppxf_dir / "sps_models" / basename
+            sps = lib.sps_lib(filename, velscale, fwhm)
 
         # Grabs system time
         t = clock()
 
-        if gpactive:  # If goodpixels filtering is activated, do this
+        if gpactive:  # If self-goodpixels filtering is activated, do this
             lam_range_temp = [np.min(sps.lam_temp), np.max(sps.lam_temp)]
             goodpixels = util.determine_goodpixels(ln_lam1, lam_range_temp, redshift)  # type: ignore[attr-defined]
-        else:  # Otherwise, just set it was none
-            goodpixels = None
 
         # Pass through pPXF
         pp = ppxf(

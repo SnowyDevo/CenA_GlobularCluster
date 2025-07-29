@@ -1,26 +1,20 @@
 from __future__ import annotations  # noqa: D100
 
-import os
-from multiprocessing import Pool
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 import cupy as cp
-import matplotlib as mpl
-import matplotlib.pyplot as plt
 import numpy as np
-import ppxf
 import ppxf.ppxf_util as util
-from astropy.io import fits
-from astropy.table import Table
-from tqdm import tqdm
+import ppxf.sps_util as lib
 from velocity import Velocity
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
 
-    from astropy.io.fits import Header
     from numpy.typing import ArrayLike
+
+ppxf_dir = Path(util.__file__).parent
 
 
 class Error:
@@ -80,19 +74,60 @@ class Error:
         start: tuple[float, float],
         fixed: None | tuple[int, int] = None,
         bounds: None | Sequence[Sequence[int]] = None,
-        num_realizations: int = 1000,
-        *,
+        num_realizations: int = 200,
         debug: bool = False,
         gpactive: bool = True,
-    ):
+    ) -> tuple[list[np.floating], list[np.floating]]:
         f = self.f
         var = self.var
 
+        _, ln_lam1, velscale = util.log_rebin(self.w, self.f)
+        basename = f"spectra_{sps_name}_9.0.npz"
+        filename = ppxf_dir / "sps_models" / basename
+        sps = lib.sps_lib(filename, velscale, fwhm)
+        if gpactive:
+            lam_range_temp = [np.min(sps.lam_temp), np.max(sps.lam_temp)]
+            goodpixels = util.determine_goodpixels(ln_lam1, lam_range_temp, redshift)  # type: ignore[attr-defined]
+            owngpactive = False
+        else:
+            goodpixels = None
+            owngpactive = True
         cupy_f = cp.asarray(f)
         cupy_var = cp.asarray(var)
         n = cupy_f.shape[0]
 
         noise = cp.random.normal(
-            loc=0.0, scale=1.0, size=(num_realizations, n) * cupy_var[cp.newaxis, :]
+            loc=0.0,
+            scale=1.0,
+            size=(num_realizations, n) * cupy_var[cp.newaxis, :],
         )
-        noisy_fluxes = cupy_f[cp.newaxis, :] + noise
+        noisy_fluxes = cp.asnumpy(cupy_f[cp.newaxis, :] + noise)
+
+        vel_list = []
+        sigma_list = []
+
+        for flux in noisy_fluxes:
+            vel_obj = Velocity(flux, self.w, var)
+            pp = vel_obj.pp(
+                sps_name,
+                fwhm,
+                redshift,
+                start,
+                fixed=fixed,
+                bounds=bounds,
+                debug=debug,
+                sps=sps,
+                gpactive=owngpactive,
+                goodpixels=goodpixels,
+            )
+            vel_list.append(pp.sol[0])
+            sigma_list.append(pp.sol[1])
+
+        vel = np.mean(vel_list)
+        vel_err = np.std(vel_list)
+
+        sigma = np.mean(sigma_list)
+        sigma_err = np.std(sigma_list)
+        velresult = [vel, vel_err]
+        sigresult = [sigma, sigma_err]
+        return velresult, sigresult
