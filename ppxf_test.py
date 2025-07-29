@@ -36,9 +36,9 @@ field_list = [
 def plot_single(field, fibre, redshift, fwhm, window, sps_name, start, bounds=None):
     file = field_list[field - 1]
     hdu = fits.open(file)
-    data = hdu[0].data[fibre - 1]  # type: ignore
-    header = hdu[0].header  # type: ignore
-    variance = hdu[1].data[fibre - 1]  # type: ignore
+    data = hdu[0].data[fibre - 1]
+    header = hdu[0].header
+    variance = hdu[1].data[fibre - 1]
     vget = vd.Velocity(data, header, variance, window)
     pp = vget.pp(sps_name, fwhm, redshift, start=start, bounds=bounds)
 
@@ -47,7 +47,7 @@ def plot_single(field, fibre, redshift, fwhm, window, sps_name, start, bounds=No
     plt.show()
 
 
-def main():
+def main() -> None:
     fwhm = 3.4
     redshift = 0.00183
     window = [3750, 5500]
@@ -58,9 +58,9 @@ def main():
     start = [vel, 15]  # (km/s), starting guess for [V, sigma]
     sps_name = "emiles"
 
-    # field = 1
-    # fibre = 362
-    # plot_single(field, fibre, redshift, fwhm, window, sps_name, start, bounds=bounds)
+    field = 1
+    fibre = 362
+    plot_single(field, fibre, redshift, fwhm, window, sps_name, start, bounds=None)
 
     matchdata = "Literature_Data/beasely2008_matches_redo.fits"
     # matchdata = "Literature_Data/hughesmatches.fits"
@@ -82,16 +82,17 @@ def main():
     #     snr_target=10.0,
     # )
 
-    compare.full_data(
-        sps_name,
-        fwhm,
-        window,
-        redshift,
-        start,
-        bounds=bounds,
-        mag=max_magnitude,
-        gpactive=True,
-    )
+    # compare.full_data(
+    #     sps_name,
+    #     fwhm,
+    #     window,
+    #     redshift,
+    #     start,
+    #     bounds=bounds,
+    #     mag=max_magnitude,
+    #     gpactive=True,
+    # )
+
     # df = pd.DataFrame(
     #     {
     #         "RV B08": x,

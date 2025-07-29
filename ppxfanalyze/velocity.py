@@ -54,7 +54,6 @@ from specutils.manipulation import FluxConservingResampler
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from astropy.io.fits import Header
     from numpy.typing import ArrayLike
 
 mpl.use("QtAgg")
@@ -111,8 +110,8 @@ class SNRResample:
         self.input = inputflux
         self.lam = wavelength
         self.spec = Spectrum(
-            flux=self.input * u.count,
-            spectral_axis=self.lam * u.AA,
+            flux=self.input * u.count,  # type: ignore[attr-defined]
+            spectral_axis=self.lam * u.AA,  # type: ignore[attr-defined]
         )
 
     def resample(self, binwidth: float) -> tuple[np.ndarray, np.ndarray]:
@@ -136,7 +135,7 @@ class SNRResample:
         # Takes the entire length of the array, divides it by bin width
         num_bins = int(len(self.input) // binwidth)
         trimmed_lam = (
-            np.linspace(self.lam.min(), self.lam.max(), num_bins) * u.AA
+            np.linspace(self.lam.min(), self.lam.max(), num_bins) * u.AA  # type: ignore[attr-defined]
         )  # Trims the input wavelength to the new bin (will have smaller array entries)
         resampler = FluxConservingResampler()  # Object for resampling
         # Resamples bin
@@ -200,7 +199,7 @@ class Velocity:
     def __init__(
         self,
         data: ArrayLike,
-        header: Header,
+        wave: ArrayLike,
         variance: ArrayLike,
         window: tuple[int, int] | None = None,
     ) -> None:
@@ -210,8 +209,8 @@ class Velocity:
         ----------
         data : array-like
             1D flux array of the spectrum.
-        header : dict-like
-            FITS header with keys 'CRVAL1', 'CDELT1', 'NAXIS1', and optionally 'CRPIX1'.
+        wave : array-like
+            1D wave array of the spectrum.
         variance : array-like
             1D variance array corresponding to `data`.
         window : tuple of int, optional
@@ -220,14 +219,10 @@ class Velocity:
 
         """
         epsilon = 1e-8  # small positive floor to avoid zeroes
-        crval = header["CRVAL1"]
-        cdelt = header["CDELT1"]
-        naxis = header["NAXIS1"]
-        crpix = header.get("CRPIX1", 1.0)  # default to 1 if missing
 
         f = np.array(data)
         var = np.array(variance)
-        w = np.sort(crval + (np.arange(naxis) - (crpix - 1)) * cdelt)
+        w = np.array(wave)
 
         fnans = np.isnan(f)
         x = np.arange(len(f))
@@ -251,7 +246,7 @@ class Velocity:
             max_idx = np.abs(w - (maximum)).argmin()
             f_trim = f[min_idx:max_idx]
             w_trim = w[min_idx:max_idx]
-            var_trim = var[min:max]
+            var_trim = var[min_idx:max_idx]
             # export again
             self.var = var_trim
             self.std = np.sqrt(var_trim)
@@ -335,7 +330,7 @@ class Velocity:
         *,
         debug: bool = False,
         gpactive: bool = True,
-    ) -> ppxf.ppxf:
+    ) -> ppxf.ppxf:  # type: ignore[attr-defined]
         """Run pPXF velocity and dispersion fitting on the preprocessed spectrum.
 
         Downloads the relevant SPS template if not found locally, constructs the pPXF
@@ -387,7 +382,7 @@ class Velocity:
 
         if gpactive:  # If goodpixels filtering is activated, do this
             lam_range_temp = [np.min(sps.lam_temp), np.max(sps.lam_temp)]
-            goodpixels = util.determine_goodpixels(ln_lam1, lam_range_temp, redshift)
+            goodpixels = util.determine_goodpixels(ln_lam1, lam_range_temp, redshift)  # type: ignore[attr-defined]
         else:  # Otherwise, just set it was none
             goodpixels = None
 

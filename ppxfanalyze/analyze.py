@@ -44,7 +44,6 @@ from typing import TYPE_CHECKING
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 import numpy as np
-import ppxf
 import ppxf.ppxf_util as util
 from astropy.io import fits
 from astropy.table import Table
@@ -55,6 +54,7 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
 
     from numpy.typing import ArrayLike
+    from ppxf.ppxf import ppxf
 
 # I'm on linux, I use QtAgg backend for matplotlib interactive plots
 mpl.use("QtAgg")
@@ -69,7 +69,7 @@ ppxf_dir = Path(util.__file__).parent
 num_cores = os.cpu_count()
 
 
-def _velcompare_multi(args: tuple) -> None | tuple[ppxf.ppxf, float, float, float]:
+def _velcompare_multi(args: tuple) -> None | tuple[ppxf, float, float, float]:  # type: ignore[attr-defined]
     """Multiprocessing helper function to perform velocity comparison for a given fiber spectrum.
 
     Parameters
@@ -128,15 +128,20 @@ def _velcompare_multi(args: tuple) -> None | tuple[ppxf.ppxf, float, float, floa
 
     # Open FITS file and extract fiber spectrum, header, and variance
     hdu = fits.open(field)
-    data = hdu[0].data[fibrenum - 1]
-    header = hdu[0].header
-    variance = hdu[1].data[fibrenum - 1]
+    data = hdu[0].data[fibrenum - 1]  # type: ignore[attr-defined]
+    header = hdu[0].header  # type: ignore[attr-defined]
+    variance = hdu[1].data[fibrenum - 1]  # type: ignore[attr-defined]
+    crval = header["CRVAL1"]
+    cdelt = header["CDELT1"]
+    naxis = header["NAXIS1"]
+    crpix = header.get("CRPIX1", 1.0)  # default to 1 if missing
+    wave = np.sort(crval + (np.arange(naxis) - (crpix - 1)) * cdelt)
 
     # Initialize velocity fitter object with spectrum and metadata
-    vget = Velocity(data, header, variance, window)
-    magnitude = hdu[2].data[fibrenum - 1][10]
+    vget = Velocity(data, wave, variance, window)
+    magnitude = float(hdu[2].data[fibrenum - 1][10])  # type: ignore[attr-defined]
     snr_old = vget.snr
-
+    literature_rv = float(literature_rv)
     # Resample spectrum if SNR below target, to improve SNR by binning
     rebin_width = 0
     if snr_old < snr_target:
@@ -146,7 +151,7 @@ def _velcompare_multi(args: tuple) -> None | tuple[ppxf.ppxf, float, float, floa
     # If flux is nonzero and magnitude threshold met, run pPXF fitting
     if not np.all(vget.f == 0.0) and magnitude < mag:
         pp = vget.pp(sps_name, fwhm, redshift, start, fixed, bounds, gpactive=gpactive)
-        snr = vget.snr
+        snr = float(vget.snr)
         return pp, snr, magnitude, literature_rv
 
     return None
@@ -154,7 +159,7 @@ def _velcompare_multi(args: tuple) -> None | tuple[ppxf.ppxf, float, float, floa
 
 def _getvel_multi(
     args: tuple,
-) -> None | tuple[str, float, float, ppxf.ppxf, float, float]:
+) -> None | tuple[str, float, float, ppxf, float, float]:
     """Multiprocessing helper function to extract velocities, RA, DEC, and other metadata.
 
     Parameters
@@ -213,17 +218,20 @@ def _getvel_multi(
 
     # Open FITS file and extract fiber spectrum, header, variance
     hdu = fits.open(field)
-    data = hdu[0].data[fibrenum - 1]
-    header = hdu[0].header
-    variance = hdu[1].data[fibrenum - 1]
+    data = hdu[0].data[fibrenum - 1]  # type: ignore[attr-defined]
+    header = hdu[0].header  # type: ignore[attr-defined]
+    variance = hdu[1].data[fibrenum - 1]  # type: ignore[attr-defined]
 
     # Initialize Velocity object
     vget = Velocity(data, header, variance, window)
 
     # Extract magnitude, RA, DEC from fiber metadata table extension
-    magnitude = hdu[2].data[fibrenum - 1][10]
-    ra = hdu[2].data[fibrenum - 1][1]
-    dec = hdu[2].data[fibrenum - 1][2]
+    magnitude = float(hdu[2].data[fibrenum - 1][10])  # type: ignore[attr-defined]
+    ra = float(hdu[2].data[fibrenum - 1][1])  # type: ignore[attr-defined]
+    dec = float(hdu[2].data[fibrenum - 1][2])  # type: ignore[attr-defined]
+
+    # Type Correct
+    gcid = str(gcid)
 
     # Resample spectrum if SNR below target threshold
     if vget.snr < snr_target:
@@ -233,7 +241,7 @@ def _getvel_multi(
     # Proceed only if spectrum has nonzero flux and magnitude passes threshold
     if (not np.all(vget.f == 0.0)) and (magnitude < mag):
         pp = vget.pp(sps_name, fwhm, redshift, start, fixed, bounds, gpactive=gpactive)
-        snr = vget.snr
+        snr = float(vget.snr)
         return gcid, ra, dec, pp, snr, magnitude
 
     return None
@@ -280,7 +288,6 @@ class Compare:
     def compare_data(
         self,
         matchdata: np.ndarray,
-        *,
         debug: bool = False,
     ) -> _CompareResult:
         """Compare radial velocities between current field and provided literature data.
@@ -302,11 +309,11 @@ class Compare:
         fielddata = self.fieldlist[self.fieldnum - 1]
         self.fielddata = fielddata
         hduf = fits.open(fielddata)
-        dataf = hduf[2].data
+        dataf = hduf[2].data  # type: ignore[attr-defined]
 
         # Open literature data FITS and create lookup dict mapping fiber ID to data
         hduc = fits.open(matchdata)
-        datac = hduc[1].data
+        datac = hduc[1].data  # type: ignore[attr-defined]
 
         datac_map = {row[1]: [idx, row[0]] for idx, row in enumerate(datac)}
 
@@ -332,13 +339,12 @@ class Compare:
         window: tuple[int, int],
         redshift: float,
         start: tuple[float, float],
-        fixed: None | list[int, int] | tuple[int, int] = None,
+        fixed: None | list[int] | tuple[int, int] = None,
         bounds: None | Sequence[Sequence[int]] = None,
         mag: float = 20.0,
         snr_target: float = 20.0,
-        *,
         gpactive: bool = True,
-    ) -> _CompareResult:
+    ) -> None:
         """Prepare full dataset from all fields for velocity fitting.
 
         Parameters
@@ -379,8 +385,8 @@ class Compare:
             fixed,
             bounds,
             mag,
-            gpactive,
             snr_target,
+            gpactive,
         )
 
         if fixed is None:
@@ -392,7 +398,7 @@ class Compare:
         # Iterate over all fields, extract fiber IDs for all fibers
         for fieldnum, field in enumerate(self.fieldlist, start=1):
             hduf = fits.open(field)
-            dataf = hduf[2].data
+            dataf = hduf[2].data  # type: ignore[attr-defined]
             data_fibres = []
             for fibrenum, fibredata in enumerate(dataf, start=1):
                 gcid = fibredata[0]
@@ -424,14 +430,13 @@ class _CompareResult:
         self,
         sps_name: str,
         fwhm: float,
-        window: tuple[int, int] | list[float, float],
+        window: tuple[int, int] | list[float],
         redshift: float,
-        start: tuple[float, float] | list[float, float],
-        fixed: None | list[int, int] | tuple[int, int] = None,
+        start: tuple[float, float] | list[float],
+        fixed: None | list[int] | tuple[int, int] = None,
         bounds: None | Sequence[Sequence[int]] = None,
         mag: float = 20.0,
         snr_target: float = 20.0,
-        *,
         gpactive: bool = True,
     ) -> None:
         """Run multiprocessing velocity extraction on all fiber spectra.
@@ -550,7 +555,7 @@ class _CompareResult:
         window: tuple[int, int],
         redshift: float,
         start: tuple[float, float],
-        fixed: None | list[int, int] | tuple[int, int] = None,
+        fixed: None | list[int] | tuple[int, int] = None,
         bounds: None | Sequence[Sequence[int]] = None,
         mag: float = 20.0,
         snr_target: float = 20.0,
@@ -560,7 +565,7 @@ class _CompareResult:
         saveppxf: bool = False,
         show: bool = True,
         snr_colormap: bool = False,
-    ) -> tuple[float, float, float, float, ArrayLike]:
+    ) -> tuple[list[float], list[float], list[float], list[float], ArrayLike]:
         """Compare velocities from current data with literature values using multiprocessing.
 
         Parameters
