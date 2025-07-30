@@ -71,7 +71,7 @@ SAVE_DIRECTORY = Path("Fits_Processing")
 PPXF_DIR = Path(util.__file__).parent
 
 # Number of CPU cores available for multiprocessing
-NUM_CORES = os.cpu_count()
+NUM_CORES = 14
 
 
 def _velcompare_multi(args: tuple) -> None | tuple[ppxf, float, float, float, tuple]:  # type: ignore[attr-defined]
@@ -152,7 +152,7 @@ def _velcompare_multi(args: tuple) -> None | tuple[ppxf, float, float, float, tu
     rebin_width = 0
     if snr_old < snr_target:
         rebin_width = (snr_target / snr_old) ** 2
-        vget.resample(rebin_width)
+        # vget.resample(rebin_width)
 
     # If flux is nonzero and magnitude threshold met, run pPXF fitting
     if not np.all(vget.f == 0.0) and magnitude < mag:
@@ -260,7 +260,7 @@ def _getvel_multi(
     # Resample spectrum if SNR below target threshold
     if vget.snr < snr_target:
         rebin_width = (snr_target / vget.snr) ** 2
-        vget.resample(rebin_width)
+        # vget.resample(rebin_width)
 
     # Proceed only if spectrum has nonzero flux and magnitude passes threshold
     if (not np.all(vget.f == 0.0)) and (magnitude < mag):

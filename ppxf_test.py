@@ -10,9 +10,12 @@ from astropy.io import fits
 
 sys.path.insert(0, "ppxfanalyze")
 
+import warnings
+
 from ppxfanalyze import analyze as ad
 from ppxfanalyze import velocity as vd
 
+warnings.filterwarnings("ignore")
 mpl.use("QtAgg")
 
 ppxf_dir = Path(util.__file__).parent
@@ -66,22 +69,7 @@ def main() -> None:
     compare = ad.Compare(field_list, 1, save_directory)
     compareddata = compare.compare_data(matchdata)
 
-    # x, y, yerr, mags, _ = compareddata.velcompare(
-    #     sps_name,
-    #     fwhm,
-    #     window,
-    #     redshift,
-    #     start,
-    #     bounds=bounds,
-    #     mag=max_magnitude,
-    #     debug=True,
-    #     gpactive=False,
-    #     saveppxf=True,
-    #     snr_colormap=True,
-    #     snr_target=10.0,
-    # )
-
-    compare.full_data(
+    x, y, yerr, mags, _ = compareddata.velcompare(
         sps_name,
         fwhm,
         window,
@@ -89,8 +77,23 @@ def main() -> None:
         start,
         bounds=bounds,
         mag=max_magnitude,
-        gpactive=True,
+        debug=True,
+        gpactive=False,
+        saveppxf=True,
+        snr_colormap=True,
+        snr_target=10.0,
     )
+
+    # compare.full_data(
+    #     sps_name,
+    #     fwhm,
+    #     window,
+    #     redshift,
+    #     start,
+    #     bounds=bounds,
+    #     mag=max_magnitude,
+    #     gpactive=True,
+    # )
 
     # df = pd.dataframe(
     #     {
