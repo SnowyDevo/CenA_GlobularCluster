@@ -12,9 +12,8 @@ Velocity
     Handles 1D spectral data preprocessing and performs kinematic fitting
     using the pPXF method with SPS templates.
 
-Notes
------
-This module uses the following third-party libraries:
+Dependencies
+------------
 - NumPy
 - Astropy
 - specutils

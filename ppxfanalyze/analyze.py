@@ -16,6 +16,10 @@ Functions
 ---------
 None explicitly defined at module level.
 
+Dependencies
+------------
+- pPXF (Penalized Pixel-fitting)
+
 Notes
 -----
 Requires the `ppxf` package, NumPy, and SciPy. Downloads model files from
@@ -113,6 +117,7 @@ def _velcompare_multi(args: tuple) -> None | tuple[ppxf, float, float, float, tu
     """
     (
         field,
+        fieldnum,
         fibrenum,
         window,
         sps_name,
@@ -137,7 +142,6 @@ def _velcompare_multi(args: tuple) -> None | tuple[ppxf, float, float, float, tu
     naxis = header["NAXIS1"]
     crpix = header.get("CRPIX1", 1.0)  # default to 1 if missing
     wave = np.sort(crval + (np.arange(naxis) - (crpix - 1)) * cdelt)
-
     # Initialize velocity fitter object with spectrum and metadata
     vget = Velocity(data, wave, variance, window)
     errget = Error(data, header, variance, window)
@@ -154,6 +158,8 @@ def _velcompare_multi(args: tuple) -> None | tuple[ppxf, float, float, float, tu
     if not np.all(vget.f == 0.0) and magnitude < mag:
         pp = vget.pp(sps_name, fwhm, redshift, start, fixed, bounds, gpactive=gpactive)
         err = errget.errorvelocity(
+            fibrenum,
+            fieldnum,
             sps_name,
             fwhm,
             redshift,
@@ -213,6 +219,7 @@ def _getvel_multi(
     """
     (
         field,
+        fieldnum,
         fibrenum,
         gcid,
         window,
@@ -259,6 +266,8 @@ def _getvel_multi(
     if (not np.all(vget.f == 0.0)) and (magnitude < mag):
         pp = vget.pp(sps_name, fwhm, redshift, start, fixed, bounds, gpactive=gpactive)
         err = errget.errorvelocity(
+            fibrenum,
+            fieldnum,
             sps_name,
             fwhm,
             redshift,
@@ -356,7 +365,7 @@ class Compare:
                 if radial_velocity <= 2000:  # noqa: PLR2004
                     data.append([fibrenum, radial_velocity])
 
-        return _CompareResult(data, fielddata=fielddata)
+        return _CompareResult(data, fielddata=fielddata, fieldnum=self.fieldnum)
 
     def full_data(
         self,
@@ -448,9 +457,15 @@ class _CompareResult:
 
     """
 
-    def __init__(self, data: list, fielddata: None | str = None) -> None:
+    def __init__(
+        self,
+        data: list,
+        fielddata: None | str = None,
+        fieldnum: None | int = None,
+    ) -> None:
         self.data = data
         self.fielddata = fielddata
+        self.fieldnum = fieldnum
 
     def _getvel(
         self,
@@ -507,10 +522,11 @@ class _CompareResult:
 
         tasks = []
         # Create tasks list for multiprocessing pool
-        for field, _, fibre_data in self.data:
+        for field, fieldnum, fibre_data in self.data:
             for fibrenum, gcid in fibre_data:
                 args = (
                     field,
+                    fieldnum,
                     fibrenum,
                     gcid,
                     window,
@@ -646,6 +662,7 @@ class _CompareResult:
         tasks = [
             (
                 self.fielddata,
+                self.fieldnum,
                 fibrenum,
                 window,
                 sps_name,
@@ -671,7 +688,6 @@ class _CompareResult:
             for xymag in results:
                 if xymag is not None:
                     pp, snrval, magnitude, data_rv, err = xymag
-                    ppxf_rv = pp.sol[0]
                     lam = pp.lam
                     gal = pp.galaxy
                     fit = pp.bestfit

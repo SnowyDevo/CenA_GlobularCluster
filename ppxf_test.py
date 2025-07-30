@@ -1,11 +1,10 @@
-import os
+import os  # noqa:D100
 import sys
 from pathlib import Path
 
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 import numpy as np
-import pandas as pd
 import ppxf.ppxf_util as util
 from astropy.io import fits
 
@@ -36,9 +35,9 @@ field_list = [
 def plot_single(field, fibre, redshift, fwhm, window, sps_name, start, bounds=None):
     file = field_list[field - 1]
     hdu = fits.open(file)
-    data = hdu[0].data[fibre - 1]
-    header = hdu[0].header
-    variance = hdu[1].data[fibre - 1]
+    data = hdu[0].data[fibre - 1]  # type: ignore[attr-defined]
+    header = hdu[0].header  # type: ignore[attr-defined]
+    variance = hdu[1].data[fibre - 1]  # type: ignore[attr-defined]
     vget = vd.Velocity(data, header, variance, window)
     pp = vget.pp(sps_name, fwhm, redshift, start=start, bounds=bounds)
 
