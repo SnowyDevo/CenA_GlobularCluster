@@ -50,22 +50,22 @@ def plot_single(field, fibre, redshift, fwhm, window, sps_name, start, bounds=No
 def main() -> None:
     fwhm = 3.4
     redshift = 0.00183
-    window = [3750, 5500]
+    window = (3750, 5500)
     bounds = [[-1000, 1000], [1, 1000]]
     max_magnitude = 100
     c = 299792.458
     vel = c * np.log(1 + redshift)  # eq.(8) of Cappellari (2017)
-    start = [vel, 15]  # (km/s), starting guess for [V, sigma]
+    start = (vel, 15)  # (km/s), starting guess for [V, sigma]
     sps_name = "emiles"
 
-    field = 1
-    fibre = 362
-    plot_single(field, fibre, redshift, fwhm, window, sps_name, start, bounds=None)
+    # field = 1
+    # fibre = 362
+    # plot_single(field, fibre, redshift, fwhm, window, sps_name, start, bounds=None)
 
     matchdata = "Literature_Data/beasely2008_matches_redo.fits"
     # matchdata = "Literature_Data/hughesmatches.fits"
     compare = ad.Compare(field_list, 1, save_directory)
-    # compareddata = compare.compare_data(matchdata)
+    compareddata = compare.compare_data(matchdata)
 
     # x, y, yerr, mags, _ = compareddata.velcompare(
     #     sps_name,
@@ -82,28 +82,28 @@ def main() -> None:
     #     snr_target=10.0,
     # )
 
-    # compare.full_data(
-    #     sps_name,
-    #     fwhm,
-    #     window,
-    #     redshift,
-    #     start,
-    #     bounds=bounds,
-    #     mag=max_magnitude,
-    #     gpactive=True,
-    # )
+    compare.full_data(
+        sps_name,
+        fwhm,
+        window,
+        redshift,
+        start,
+        bounds=bounds,
+        mag=max_magnitude,
+        gpactive=True,
+    )
 
-    # df = pd.DataFrame(
+    # df = pd.dataframe(
     #     {
-    #         "RV B08": x,
-    #         "RV AAO - RV B08": y,
-    #         "RV Error": yerr,
-    #         "Magnitude": mags,
+    #         "rv b08": x,
+    #         "rv aao - rv b08": y,
+    #         "rv error": yerr,
+    #         "magnitude": mags,
     #     }
     # )
     #
-    # csvdirectory = save_directory / "CSV"
-    # csvdirectory.mkdir(parents=True, exist_ok=True)
+    # csvdirectory = save_directory / "csv"
+    # csvdirectory.mkdir(parents=true, exist_ok=true)
     # csvfile = str(csvdirectory / "data.txt")
     # df.to_csv(csvfile)
 
@@ -113,5 +113,5 @@ if __name__ == "__main__":  # just good practice tbh
 
 # rebin stuff?
 # 50 matches on hughes
-# Green flag b/c emiles is giving me
+# green flag b/c emiles is giving me
 # resample dimmer spectras

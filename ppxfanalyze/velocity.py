@@ -37,7 +37,6 @@ carl.aquino@ucalgary.ca
 
 from __future__ import annotations
 
-import os
 from pathlib import Path
 from time import perf_counter as clock
 from typing import TYPE_CHECKING
@@ -58,11 +57,7 @@ if TYPE_CHECKING:
 
 mpl.use("QtAgg")
 
-save_directory = Path("Fits_Processing")
-
-ppxf_dir = Path(util.__file__).parent
-
-num_cores = os.cpu_count()
+PPXF_DIR = Path(util.__file__).parent
 
 
 class SNRResample:
@@ -380,7 +375,7 @@ class Velocity:
         # Grabs the database model (emiles is used by standard)
         if sps is None:
             basename = f"spectra_{sps_name}_9.0.npz"
-            filename = ppxf_dir / "sps_models" / basename
+            filename = PPXF_DIR / "sps_models" / basename
             sps = lib.sps_lib(filename, velscale, fwhm)
 
         # Grabs system time

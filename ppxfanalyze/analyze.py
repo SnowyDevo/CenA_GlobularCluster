@@ -61,13 +61,13 @@ if TYPE_CHECKING:
 mpl.use("QtAgg")
 
 # Directory to save FITS processing results
-save_directory = Path("Fits_Processing")
+SAVE_DIRECTORY = Path("Fits_Processing")
 
 # Directory containing pPXF utility files and SPS models
-ppxf_dir = Path(util.__file__).parent
+PPXF_DIR = Path(util.__file__).parent
 
 # Number of CPU cores available for multiprocessing
-num_cores = os.cpu_count()
+NUM_CORES = os.cpu_count()
 
 
 def _velcompare_multi(args: tuple) -> None | tuple[ppxf, float, float, float, tuple]:  # type: ignore[attr-defined]
@@ -313,7 +313,7 @@ class Compare:
 
     def compare_data(
         self,
-        matchdata: np.ndarray,
+        matchdata: Path | str,
         debug: bool = False,
     ) -> _CompareResult:
         """Compare radial velocities between current field and provided literature data.
@@ -527,7 +527,7 @@ class _CompareResult:
                 tasks.append(args)
 
         # Multiprocessing pool to parallelize velocity extraction
-        with Pool(processes=num_cores) as pool:
+        with Pool(processes=NUM_CORES) as pool:
             results = tqdm(
                 pool.imap(_getvel_multi, tasks),
                 total=len(tasks),
@@ -662,7 +662,7 @@ class _CompareResult:
             for fibrenum, literature_rv in self.data
         ]
 
-        with Pool(processes=num_cores) as pool:
+        with Pool(processes=NUM_CORES) as pool:
             results = tqdm(
                 pool.imap(_velcompare_multi, tasks),
                 total=len(tasks),
@@ -697,7 +697,7 @@ class _CompareResult:
                     ax[i].set_ylim(-1, 6)
             plt.show()
         if saveppxf:
-            directory = Path("Fits_Processing/pPXF_results")
+            directory = SAVE_DIRECTORY / "pPXF_results"
             directory.mkdir(parents=True, exist_ok=True)
             for i, pp in enumerate(pplist):
                 pp.plot()
@@ -729,6 +729,7 @@ class _CompareResult:
             plt.ylabel(r"$v_{AAO}-v_{lit}$")
             plt.xlabel(r"$v_{lit}$")
             plt.ylim(-800, 800)
+            plt.axhline(y=0, color="k", linestyle="--")
             plt.show()
         return x, y, yerr, mags, fits
 

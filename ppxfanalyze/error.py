@@ -14,7 +14,9 @@ if TYPE_CHECKING:
 
     from numpy.typing import ArrayLike
 
-ppxf_dir = Path(util.__file__).parent
+PPXF_DIR = Path(util.__file__).parent
+
+CACHE_PATH = Path("Cache")
 
 
 class Error:
@@ -25,6 +27,7 @@ class Error:
         header: Mapping[str, float | int],
         variance: ArrayLike,
         window: tuple[int, int] | None = None,
+        cachepath: str | Path = CACHE_PATH,
     ) -> None:
 
         epsilon = 1e-8  # small positive floor to avoid zeroes
@@ -68,6 +71,8 @@ class Error:
 
     def errorvelocity(
         self,
+        fibrenum: int,
+        fieldnum: int,
         sps_name: str,
         fwhm: float,
         redshift: float,
@@ -78,12 +83,13 @@ class Error:
         debug: bool = False,
         gpactive: bool = True,
     ) -> tuple[list[np.floating], list[np.floating]]:
+
         f = self.f
         var = self.var
 
         _, ln_lam1, velscale = util.log_rebin(self.w, self.f)
         basename = f"spectra_{sps_name}_9.0.npz"
-        filename = ppxf_dir / "sps_models" / basename
+        filename = PPXF_DIR / "sps_models" / basename
         sps = lib.sps_lib(filename, velscale, fwhm)
         if gpactive:
             lam_range_temp = [np.min(sps.lam_temp), np.max(sps.lam_temp)]
@@ -95,11 +101,14 @@ class Error:
         cupy_f = cp.asarray(f)
         cupy_var = cp.asarray(var)
         n = cupy_f.shape[0]
-
-        noise = cp.random.normal(
-            loc=0.0,
-            scale=1.0,
-            size=(num_realizations, n) * cupy_var[cp.newaxis, :],
+        cupy_std = cp.sqrt(cupy_var)
+        noise = (
+            cp.random.normal(
+                loc=0.0,
+                scale=1.0,
+                size=(num_realizations, n),
+            )
+            * cupy_std[cp.newaxis, :]
         )
         noisy_fluxes = cp.asnumpy(cupy_f[cp.newaxis, :] + noise)
 
@@ -128,6 +137,8 @@ class Error:
 
         sigma = np.mean(sigma_list)
         sigma_err = np.std(sigma_list)
+
         velresult = [vel, vel_err]
         sigresult = [sigma, sigma_err]
+
         return velresult, sigresult
