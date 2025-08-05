@@ -69,22 +69,7 @@ def main() -> None:
     compare = ad.Compare(field_list, 1, save_directory)
     compareddata = compare.compare_data(matchdata)
 
-    x, y, yerr, mags, _ = compareddata.velcompare(
-        sps_name,
-        fwhm,
-        window,
-        redshift,
-        start,
-        bounds=bounds,
-        mag=max_magnitude,
-        debug=True,
-        gpactive=False,
-        saveppxf=True,
-        snr_colormap=True,
-        snr_target=10.0,
-    )
-
-    # compare.full_data(
+    # x, y, yerr, mags, _ = compareddata.velcompare(
     #     sps_name,
     #     fwhm,
     #     window,
@@ -92,8 +77,23 @@ def main() -> None:
     #     start,
     #     bounds=bounds,
     #     mag=max_magnitude,
-    #     gpactive=True,
+    #     debug=True,
+    #     gpactive=False,
+    #     saveppxf=True,
+    #     snr_colormap=True,
+    #     snr_target=10.0,
     # )
+
+    compare.full_data(
+        sps_name,
+        fwhm,
+        window,
+        redshift,
+        start,
+        bounds=bounds,
+        mag=max_magnitude,
+        gpactive=True,
+    )
 
     # df = pd.dataframe(
     #     {
@@ -112,8 +112,8 @@ def main() -> None:
 
 if __name__ == "__main__":  # just good practice tbh
     main()
-
-# rebin stuff?
-# 50 matches on hughes
-# green flag b/c emiles is giving me
-# resample dimmer spectras
+# TODO: ADD COLUMNS - pmra, pmdec, fill empty with 99, get reported error on those
+# TODO: ADD COLUMNS - GAIA's RA and DEC + ours
+# TODO: if errors are large
+# TODO: sqrt((ra_AAO - ra_GAIA)**2 + (dec_AAO - dec_GAIA)**2) is our reported difference (units of arcsec)
+# TODO: ADD COLUMN - Apparent Magnitude

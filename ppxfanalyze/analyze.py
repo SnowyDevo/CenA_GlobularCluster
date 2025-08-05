@@ -40,15 +40,17 @@ carl.aquino@ucalgary.ca
 
 from __future__ import annotations
 
-import os
+import pickle
 from multiprocessing import Pool
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+import astropy.units as u
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 import numpy as np
 import ppxf.ppxf_util as util
+from astropy.coordinates import Angle
 from astropy.io import fits
 from astropy.table import Table
 from error import Error
@@ -262,9 +264,31 @@ def _getvel_multi(
         rebin_width = (snr_target / vget.snr) ** 2
         # vget.resample(rebin_width)
 
+    # Cache
+    cachefile = Path(f"PP_FLD{fieldnum}_FIB{fibrenum}.pkl")
+    cachedir = Path("Fits_Processing/Map/Cache")
+    cachepath = cachedir / cachefile
+
+    cachedir.mkdir(parents=True, exist_ok=True)
+
     # Proceed only if spectrum has nonzero flux and magnitude passes threshold
     if (not np.all(vget.f == 0.0)) and (magnitude < mag):
-        pp = vget.pp(sps_name, fwhm, redshift, start, fixed, bounds, gpactive=gpactive)
+        if cachepath.exists():
+            with Path.open(cachepath, "rb") as f:
+                pp = pickle.load(f)  # noqa: S301
+        else:
+            pp = vget.pp(
+                sps_name,
+                fwhm,
+                redshift,
+                start,
+                fixed,
+                bounds,
+                gpactive=gpactive,
+            )
+            with Path.open(cachepath, "wb") as f:
+                pickle.dump(pp, f)
+
         err = errget.errorvelocity(
             fibrenum,
             fieldnum,
@@ -520,6 +544,9 @@ class _CompareResult:
         snr_list = []
         gcid_list = []
 
+        gaiara = []
+        gaiadec = []
+
         tasks = []
         # Create tasks list for multiprocessing pool
         for field, fieldnum, fibre_data in self.data:
@@ -555,8 +582,20 @@ class _CompareResult:
                     ppxf_rv = pp.sol[0]
                     ppxf_mcrv = err[0][0]
                     ppxf_drv = err[0][1]
-                    x.append(ra)
-                    y.append(dec)
+
+                    ra_deg = ra * 180 / np.pi
+                    dec_deg = dec * 180 / np.pi
+
+                    ra_angle = Angle(ra_deg * u.deg)
+                    dec_angle = Angle(dec_deg * u.deg)
+
+                    ra_hms = ra_angle.to_string(unit=u.hour, sep=":", pad=True)
+                    dec_dms = dec_angle.to_string(unit=u.deg, sep=":", pad=True)
+
+                    x.append(ra_deg)
+                    y.append(dec_deg)
+                    gaiara.append(ra_hms)
+                    gaiadec.append(dec_dms)
                     rv.append(ppxf_rv)
                     mcrv.append(ppxf_mcrv)
                     drv.append(ppxf_drv)
@@ -587,10 +626,18 @@ class _CompareResult:
             )
             table.write(
                 f"{savedir}/output.txt",
-                format="ascii.fixed_width",
+                format="ascii",
                 overwrite=True,
             )
             table.write(f"{savedir}/output.csv", format="ascii.csv", overwrite=True)
+
+            # Save as GAIA LIST
+            gaia = Table([gaiara, gaiadec])
+            gaia.write(
+                f"{savedir}/gaia.txt",
+                format="ascii",
+                overwrite=True,
+            )
 
     def velcompare(
         self,
