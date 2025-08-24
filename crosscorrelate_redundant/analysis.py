@@ -1,11 +1,10 @@
 import os
 from multiprocessing import Pool
 
-from natsort import natsorted
-from tqdm import tqdm
-
 from CrossCorr.crosscorr import CrossCorrelate as CC
 from field_analyzer import Fields as FDS
+from natsort import natsorted
+from tqdm import tqdm
 
 num_cores = os.cpu_count()
 
